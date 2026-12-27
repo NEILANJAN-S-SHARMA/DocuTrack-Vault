@@ -69,7 +69,7 @@ function VaultHeroArtwork() {
   return (
     <svg
       viewBox="0 0 180 150"
-      className="w-[126px] h-[106px] sm:w-[152px] sm:h-[128px] shrink-0 select-none"
+      className="w-[104px] h-[86px] sm:w-[132px] sm:h-[110px] md:w-[144px] md:h-[120px] lg:w-[168px] lg:h-[140px] shrink-0 select-none"
       aria-hidden="true"
     >
       {/* Subtle tonal amber glow circles on walnut backdrop */}
@@ -265,30 +265,30 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F2E5D0] flex justify-center lg:items-center lg:p-8">
-      <div className="w-full max-w-md lg:max-w-5xl min-h-dvh lg:min-h-[620px] bg-[#FAF6EE] sm:border-x lg:border sm:border-[#DFC7A4] lg:rounded-3xl lg:shadow-[0_24px_60px_-24px_rgba(90,62,43,0.22)] flex flex-col lg:flex-row lg:overflow-hidden">
-        {/* Top curved walnut-brown hero on mobile; left showcase panel on desktop */}
-        <div className="relative bg-[#5A3E2B] text-[#FAF6EE] pt-6 pb-10 sm:pt-10 sm:pb-12 lg:p-12 px-5 sm:px-6 lg:w-[46%] shrink-0 overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 lg:flex-col lg:items-start lg:gap-8">
+    <div className="min-h-dvh w-full bg-[#F2E5D0] flex justify-center md:items-center md:p-5 lg:p-6 overflow-x-hidden">
+      <div className="w-full max-w-md md:max-w-3xl lg:max-w-5xl min-h-dvh md:min-h-[500px] lg:min-h-[540px] bg-[#FAF6EE] sm:border-x md:border border-[#DFC7A4] md:rounded-3xl md:shadow-[0_24px_60px_-24px_rgba(90,62,43,0.22)] flex flex-col md:flex-row md:overflow-hidden">
+        {/* Top curved walnut-brown hero on mobile; left showcase panel on tablet/desktop */}
+        <div className="relative bg-[#5A3E2B] text-[#FAF6EE] pt-5 pb-9 sm:pt-7 sm:pb-11 md:p-7 lg:p-10 px-5 sm:px-6 md:w-[44%] lg:w-[46%] shrink-0 overflow-hidden flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 md:flex-col md:items-start md:gap-4 lg:gap-5">
             <div className="min-w-0">
-              <div className="text-[28px] lg:text-[34px] font-bold tracking-tight leading-none">
+              <div className="text-[26px] sm:text-[28px] lg:text-[32px] font-bold tracking-tight leading-none">
                 DocuTrack<span className="text-[#D5851F]">.</span>
               </div>
-              <p className="mt-2.5 lg:mt-4 text-[13px] lg:text-lg lg:font-medium lg:leading-snug leading-snug text-[#F2E5D0] lg:max-w-xs">
+              <p className="mt-2 md:mt-3 text-[13px] md:text-[15px] lg:text-lg md:font-medium leading-snug text-[#F2E5D0] md:max-w-xs">
                 Every card and ID,
                 <br />
                 right on time.
               </p>
-              <p className="hidden lg:block mt-3 text-sm leading-relaxed text-[#F2E5D0]/82 max-w-xs">
+              <p className="hidden md:block mt-2.5 text-xs lg:text-sm leading-relaxed text-[#F2E5D0]/82 max-w-xs">
                 Keep passports, driving licences, metro smart cards, insurance policies, and student IDs organized with live expiry reminders and instant scan extraction.
               </p>
             </div>
-            <div className="lg:self-center lg:scale-[1.35] lg:my-4">
+            <div className="md:self-center md:my-1 lg:my-2">
               <VaultHeroArtwork />
             </div>
           </div>
 
-          <div className="hidden lg:block pt-6 border-t border-[#D5851F]/30 text-xs text-[#F2E5D0]/85 space-y-2">
+          <div className="hidden md:block pt-4 border-t border-[#D5851F]/30 text-[11px] lg:text-xs text-[#F2E5D0]/85 space-y-1.5">
             <p className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#D5851F] shrink-0" aria-hidden="true" />
               <span>Live 30-day, 7-day, and 1-day renewal reminders</span>
@@ -307,19 +307,19 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
           <svg
             viewBox="0 0 448 44"
             preserveAspectRatio="none"
-            className="lg:hidden absolute bottom-[-1px] left-0 right-0 w-full h-11 block"
+            className="md:hidden absolute bottom-[-1px] left-0 right-0 w-full h-8 sm:h-10 block"
             aria-hidden="true"
           >
             <path d="M0,44 C115,0 333,0 448,44 L448,44 L0,44 Z" fill="#FAF6EE" />
           </svg>
         </div>
 
-        {/* White login / signup sheet */}
+        {/* Warm white login / signup sheet */}
         <main
           key={`${mode}-${isModeLoading ? 'skeleton' : 'ready'}`}
-          className="flex-1 px-5 sm:px-6 lg:px-12 pt-2 lg:py-10 pb-8 pb-safe flex flex-col lg:justify-center view-enter-lift"
+          className="flex-1 min-w-0 px-5 sm:px-6 md:px-7 lg:px-10 pt-1 md:py-6 lg:py-8 pb-5 pb-safe flex flex-col md:justify-center view-enter-lift"
         >
-          <div className="w-full lg:max-w-sm lg:mx-auto flex-1 lg:flex-none flex flex-col">
+          <div className="w-full md:max-w-sm md:mx-auto flex-1 md:flex-none flex flex-col">
           {isModeLoading ? (
             <TabSkeleton variant="auth" />
           ) : (
@@ -335,7 +335,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
             </button>
           )}
 
-          <h1 className="text-[28px] font-bold tracking-tight text-[#5A3E2B] leading-tight">
+          <h1 className="text-[24px] sm:text-[26px] lg:text-[28px] font-bold tracking-tight text-[#5A3E2B] leading-tight">
             {mode === 'login'
               ? 'Welcome Back'
               : mode === 'signup'
@@ -349,12 +349,12 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
             </p>
           )}
 
-          <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-5 space-y-3.5">
+          <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
             {mode === 'signup' && (
               <div>
                 <div className="relative">
                   <User
-                    className="h-[18px] w-[18px] text-[#8F5610] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="h-[18px] w-[18px] text-[#8F5610] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -364,7 +364,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
                     placeholder="Full name (optional)"
                     aria-label="Full name"
                     autoComplete="name"
-                    className="w-full h-[52px] pl-11 pr-4 rounded-2xl bg-[#FAF6EE] border border-[#DFC7A4] text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25 transition-all"
+                    className="w-full h-[46px] sm:h-[48px] pl-10 pr-4 rounded-2xl bg-[#FAF6EE] border border-[#DFC7A4] text-[14px] sm:text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25 transition-all"
                   />
                 </div>
                 {nameError && (
@@ -379,7 +379,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
             <div>
               <div className="relative">
                 <Mail
-                  className={`h-[18px] w-[18px] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                  className={`h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
                     emailError ? 'text-[#D5851F]' : 'text-[#8F5610]'
                   }`}
                   aria-hidden="true"
@@ -396,7 +396,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
                   aria-label="Email address"
                   aria-invalid={Boolean(emailError)}
                   autoComplete="email"
-                  className={`w-full h-[52px] pl-11 pr-4 rounded-2xl bg-[#FAF6EE] border text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none transition-all ${
+                  className={`w-full h-[46px] sm:h-[48px] pl-10 pr-4 rounded-2xl bg-[#FAF6EE] border text-[14px] sm:text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none transition-all ${
                     emailError
                       ? 'border-[#D5851F] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25'
                       : 'border-[#DFC7A4] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25'
@@ -404,7 +404,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
                 />
               </div>
               {emailError && (
-                <p role="alert" className="mt-1.5 pl-1 text-xs text-[#8F5610]">
+                <p role="alert" className="mt-1 pl-1 text-xs text-[#8F5610]">
                   {emailError}
                 </p>
               )}
@@ -415,7 +415,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
               <div>
                 <div className="relative">
                   <Lock
-                    className={`h-[18px] w-[18px] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    className={`h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
                       passwordError ? 'text-[#D5851F]' : 'text-[#8F5610]'
                     }`}
                     aria-hidden="true"
@@ -432,7 +432,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
                     aria-label="Password"
                     aria-invalid={Boolean(passwordError)}
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    className={`w-full h-[52px] pl-11 pr-12 rounded-2xl bg-[#FAF6EE] border text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none transition-all ${
+                    className={`w-full h-[46px] sm:h-[48px] pl-10 pr-12 rounded-2xl bg-[#FAF6EE] border text-[14px] sm:text-[15px] text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none transition-all ${
                       passwordError
                         ? 'border-[#D5851F] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25'
                         : 'border-[#DFC7A4] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25'
@@ -516,11 +516,11 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
             )}
 
             {/* Primary pill CTA button */}
-            <div className="pt-1.5">
+            <div className="pt-1">
               <button
                 type="submit"
                 disabled={!isFormValid || isSubmitting || isGoogleLoading}
-                className={`w-full h-[52px] rounded-full text-[15px] font-semibold flex items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D5851F] ${
+                className={`w-full h-[46px] sm:h-[48px] rounded-full text-[14px] sm:text-[15px] font-semibold flex items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#D5851F] ${
                   isFormValid && !isSubmitting && !isGoogleLoading
                     ? 'bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] active:scale-[0.99]'
                     : 'bg-[#D5851F]/32 text-[#3D2818] cursor-not-allowed'
@@ -542,7 +542,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
 
           {/* Divider + Real Google Sign-In */}
           {mode !== 'forgot' && (
-            <div className="mt-5 space-y-4">
+            <div className="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3">
               <div className="flex items-center gap-3">
                 <span className="flex-1 h-px bg-[#DFC7A4]" />
                 <span className="text-xs font-medium text-[#765B48]">Or continue with</span>
@@ -553,7 +553,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
                 type="button"
                 onClick={() => void handleGoogleSignIn()}
                 disabled={isSubmitting || isGoogleLoading}
-                className="w-full h-[50px] rounded-2xl border border-[#DFC7A4] bg-[#FAF6EE] hover:bg-[#F2E5D0] active:scale-[0.99] text-[14px] font-semibold text-[#5A3E2B] flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                className="w-full h-[46px] rounded-2xl border border-[#DFC7A4] bg-[#FAF6EE] hover:bg-[#F2E5D0] active:scale-[0.99] text-[14px] font-semibold text-[#5A3E2B] flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
               >
                 {isGoogleLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin text-[#D5851F]" aria-hidden="true" />
@@ -566,7 +566,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
           )}
 
           {/* Footer toggle link */}
-          <p className="mt-auto pt-6 text-center text-[13px] text-[#765B48]">
+          <p className="mt-auto md:mt-0 pt-4 sm:pt-5 text-center text-[13px] text-[#765B48]">
             {mode === 'login' ? (
               <>
                 Don&apos;t have an account?{' '}
