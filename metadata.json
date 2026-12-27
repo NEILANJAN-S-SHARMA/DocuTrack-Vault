@@ -1,0 +1,6 @@
+{
+  "name": "DocuTrack Vault",
+  "description": "Personal document and card expiry tracker for Indian students, commuters, and families with Gemini Vision OCR and renewal checklists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

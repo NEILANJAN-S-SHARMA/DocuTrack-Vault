@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Private account record for an authenticated DocuTrack Vault user. Passwords are never stored in Firestore; authentication is managed strictly by Firebase Auth.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address from Firebase Authentication token.",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name shown in the account menu and settings.",
+          "maxLength": 120
+        },
+        "authProvider": {
+          "type": "string",
+          "description": "Authentication provider used for the latest sign-in.",
+          "enum": ["password", "google"]
+        },
+        "keepSignedIn": {
+          "type": "boolean",
+          "description": "Whether the user enabled persistent browser sign-in."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded when the account profile was first created."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the user's most recent successful sign-in."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "authProvider",
+        "keepSignedIn",
+        "createdAt",
+        "lastLoginAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account documents owned strictly by the authenticated user matching {userId}. Collection listing is forbidden to prevent user enumeration and PII exposure."
+    }
+  }
+}

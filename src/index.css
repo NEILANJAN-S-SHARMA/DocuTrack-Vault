@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-forest: #1B4D3E;
+  --color-forest-hover: #143B2F;
+  --color-canvas: #F9FAFB;
+  --color-border-subtle: #E5E7EB;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F9FAFB;
+    color: #111827;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: #F9FAFB;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Hide all visual scrollbars & arrow buttons while keeping scrolling fully functional */
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar,
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.app-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.filter-scrollbar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.filter-scrollbar::-webkit-scrollbar,
+.filter-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tabSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes viewFadeLift {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.tab-enter-right {
+  animation: tabSlideFromRight 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.tab-enter-left {
+  animation: tabSlideFromLeft 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.view-enter-lift {
+  animation: viewFadeLift 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EBECEE 25%,
+    #F6F7F8 50%,
+    #EBECEE 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-enter-right,
+  .tab-enter-left,
+  .view-enter-lift,
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
