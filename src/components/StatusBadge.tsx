@@ -9,10 +9,10 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, label, compact = false }: StatusBadgeProps) {
   const styles: Record<ExpiryStatus, string> = {
-    expired: 'bg-red-50 text-red-700 border-red-200',
-    urgent: 'bg-red-50 text-red-700 border-red-200',
-    soon: 'bg-amber-50 text-amber-800 border-amber-200',
-    valid: 'bg-emerald-50 text-[#1B4D3E] border-emerald-200',
+    expired: 'bg-[#5A3E2B] text-[#FAF6EE] border-[#5A3E2B]',
+    urgent: 'bg-[#5A3E2B] text-[#FBF1E3] border-[#D5851F]',
+    soon: 'bg-[#D5851F]/22 text-[#78460C] border-[#D5851F]/55',
+    valid: 'bg-[#FBF1E3] text-[#8F5610] border-[#DFC7A4]',
   };
 
   const Icon =

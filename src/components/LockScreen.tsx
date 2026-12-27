@@ -83,20 +83,20 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="lock-screen-title"
-      className="fixed inset-0 z-50 bg-[#F9FAFB] overflow-y-auto overscroll-contain flex items-center justify-center p-4 pb-safe"
+      className="fixed inset-0 z-50 bg-[#F2E5D0] overflow-y-auto overscroll-contain flex items-center justify-center p-4 pb-safe"
     >
-      <div className="my-auto w-full max-w-sm bg-white border border-[#E5E7EB] rounded-3xl px-6 py-7 flex flex-col items-center">
-        <div className="h-12 w-12 rounded-2xl bg-[#1B4D3E]/[0.08] text-[#1B4D3E] flex items-center justify-center mb-4">
+      <div className="my-auto w-full max-w-sm bg-[#FAF6EE] border border-[#DFC7A4] rounded-3xl px-6 py-7 flex flex-col items-center shadow-[0_20px_50px_-24px_rgba(90,62,43,0.22)]">
+        <div className="h-12 w-12 rounded-2xl bg-[#5A3E2B] text-[#D5851F] flex items-center justify-center mb-4">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
 
         <h1
           id="lock-screen-title"
-          className="text-lg font-semibold text-[#111827] tracking-tight"
+          className="text-lg font-semibold text-[#5A3E2B] tracking-tight"
         >
           DocuTrack Vault Locked
         </h1>
-        <p className="text-xs text-[#6B7280] mt-1 text-center">
+        <p className="text-xs text-[#765B48] mt-1 text-center">
           Enter your 4-digit PIN to view your documents
         </p>
 
@@ -112,8 +112,8 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
                 key={idx}
                 className={`h-3.5 w-3.5 rounded-full border transition-all duration-150 ${
                   filled
-                    ? 'bg-[#1B4D3E] border-[#1B4D3E] scale-110'
-                    : 'bg-white border-[#D1D5DB]'
+                    ? 'bg-[#D5851F] border-[#D5851F] scale-110'
+                    : 'bg-[#FAF6EE] border-[#DFC7A4]'
                 }`}
               />
             );
@@ -122,7 +122,7 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
 
         <div className="h-6 mt-3 flex items-center justify-center">
           {error && (
-            <p role="alert" className="text-xs font-medium text-red-700 text-center">
+            <p role="alert" className="text-xs font-medium text-[#8F5610] text-center">
               {error}
             </p>
           )}
@@ -137,7 +137,7 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
               onClick={() => handleDigit(d)}
               disabled={isChecking}
               aria-label={`Digit ${d}`}
-              className="h-14 rounded-2xl bg-[#F9FAFB] hover:bg-[#F3F4F6] active:bg-[#E5E7EB] border border-[#E5E7EB] text-xl font-semibold text-[#111827] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40"
+              className="h-14 rounded-2xl bg-[#F2E5D0] hover:bg-[#EBD8BB] active:bg-[#DFC7A4] border border-[#DFC7A4] text-xl font-semibold text-[#5A3E2B] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
             >
               {d}
             </button>
@@ -150,7 +150,7 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
                 onClick={() => void handleBiometricUnlock()}
                 disabled={isChecking}
                 aria-label="Unlock with biometrics"
-                className="h-14 w-full rounded-2xl bg-[#1B4D3E]/[0.08] hover:bg-[#1B4D3E]/[0.14] text-[#1B4D3E] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40"
+                className="h-14 w-full rounded-2xl bg-[#FBF1E3] hover:bg-[#E9C18A]/45 border border-[#E9C18A] text-[#D5851F] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
               >
                 <Fingerprint className="h-6 w-6" aria-hidden="true" />
               </button>
@@ -162,7 +162,7 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
             onClick={() => handleDigit('0')}
             disabled={isChecking}
             aria-label="Digit 0"
-            className="h-14 rounded-2xl bg-[#F9FAFB] hover:bg-[#F3F4F6] active:bg-[#E5E7EB] border border-[#E5E7EB] text-xl font-semibold text-[#111827] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40"
+            className="h-14 rounded-2xl bg-[#F2E5D0] hover:bg-[#EBD8BB] active:bg-[#DFC7A4] border border-[#DFC7A4] text-xl font-semibold text-[#5A3E2B] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
           >
             0
           </button>
@@ -172,7 +172,7 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
             onClick={handleBackspace}
             disabled={isChecking || pin.length === 0}
             aria-label="Delete last digit"
-            className="h-14 rounded-2xl bg-white hover:bg-[#F9FAFB] disabled:opacity-40 border border-[#E5E7EB] text-[#4B5563] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40"
+            className="h-14 rounded-2xl bg-[#FAF6EE] hover:bg-[#F2E5D0] disabled:opacity-40 border border-[#DFC7A4] text-[#765B48] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
           >
             <Delete className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -183,9 +183,9 @@ export function LockScreen({ config, onUnlock }: LockScreenProps) {
             type="button"
             onClick={() => void handleBiometricUnlock()}
             disabled={isChecking}
-            className="mt-5 inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl text-xs font-medium text-[#1B4D3E] hover:bg-[#1B4D3E]/[0.06] transition-colors"
+            className="mt-5 inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0] transition-colors"
           >
-            <Fingerprint className="h-4 w-4" aria-hidden="true" />
+            <Fingerprint className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
             <span>Unlock with Biometrics</span>
           </button>
         )}

@@ -18,25 +18,27 @@ export function DocumentListSkeleton() {
           <div className="h-4 w-32 rounded-md skeleton-shimmer" />
           <div className="h-3.5 w-14 rounded-md skeleton-shimmer" />
         </div>
-        {[0, 1].map((idx) => (
-          <div
-            key={`attn-${idx}`}
-            className="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 space-y-3"
-          >
-            <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl shrink-0 skeleton-shimmer" />
-              <div className="flex-1 min-w-0 space-y-2">
-                <div className="h-4 w-3/4 rounded-md skeleton-shimmer" />
-                <div className="h-3 w-1/2 rounded-md skeleton-shimmer" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-4">
+          {[0, 1].map((idx) => (
+            <div
+              key={`attn-${idx}`}
+              className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-3.5 space-y-3"
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-xl shrink-0 skeleton-shimmer" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="h-4 w-3/4 rounded-md skeleton-shimmer" />
+                  <div className="h-3 w-1/2 rounded-md skeleton-shimmer" />
+                </div>
+                <div className="h-4 w-4 rounded shrink-0 mt-1 skeleton-shimmer" />
               </div>
-              <div className="h-4 w-4 rounded shrink-0 mt-1 skeleton-shimmer" />
+              <div className="flex items-center justify-between">
+                <div className="h-6 w-28 rounded-full skeleton-shimmer" />
+                <div className="h-3 w-20 rounded-md skeleton-shimmer" />
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="h-6 w-28 rounded-full skeleton-shimmer" />
-              <div className="h-3 w-20 rounded-md skeleton-shimmer" />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Valid Documents section skeleton */}
@@ -45,19 +47,26 @@ export function DocumentListSkeleton() {
           <div className="h-4 w-28 rounded-md skeleton-shimmer" />
           <div className="h-3.5 w-12 rounded-md skeleton-shimmer" />
         </div>
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 space-y-3">
-          <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-xl shrink-0 skeleton-shimmer" />
-            <div className="flex-1 min-w-0 space-y-2">
-              <div className="h-4 w-2/3 rounded-md skeleton-shimmer" />
-              <div className="h-3 w-2/5 rounded-md skeleton-shimmer" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-4">
+          {[0, 1].map((idx) => (
+            <div
+              key={`valid-${idx}`}
+              className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-3.5 space-y-3"
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-xl shrink-0 skeleton-shimmer" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="h-4 w-2/3 rounded-md skeleton-shimmer" />
+                  <div className="h-3 w-2/5 rounded-md skeleton-shimmer" />
+                </div>
+                <div className="h-4 w-4 rounded shrink-0 mt-1 skeleton-shimmer" />
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="h-6 w-24 rounded-full skeleton-shimmer" />
+                <div className="h-3 w-20 rounded-md skeleton-shimmer" />
+              </div>
             </div>
-            <div className="h-4 w-4 rounded shrink-0 mt-1 skeleton-shimmer" />
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="h-6 w-24 rounded-full skeleton-shimmer" />
-            <div className="h-3 w-20 rounded-md skeleton-shimmer" />
-          </div>
+          ))}
         </div>
       </div>
     </div>
@@ -71,12 +80,12 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
         role="status"
         aria-live="polite"
         aria-label="Loading vault"
-        className="px-4 pt-3 pb-8 space-y-5 overflow-x-clip"
+        className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-5"
       >
         <span className="sr-only">Loading vault...</span>
 
         {/* Search bar skeleton */}
-        <div className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 flex items-center gap-3" aria-hidden="true">
+        <div className="h-11 w-full rounded-xl border border-[#DFC7A4] bg-[#FAF6EE] px-3.5 flex items-center gap-3" aria-hidden="true">
           <div className="h-4 w-4 rounded skeleton-shimmer shrink-0" />
           <div className="h-3.5 w-2/3 rounded-md skeleton-shimmer" />
         </div>
@@ -101,7 +110,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
         role="status"
         aria-live="polite"
         aria-label="Loading scanner"
-        className="px-4 pt-3 pb-8 space-y-4"
+        className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-4 max-w-2xl mx-auto"
       >
         <span className="sr-only">Loading scanner...</span>
 
@@ -113,7 +122,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
           <div className="h-9 w-16 rounded-lg skeleton-shimmer" />
         </div>
 
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-4" aria-hidden="true">
+        <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 space-y-4" aria-hidden="true">
           <div className="mx-auto h-12 w-12 rounded-2xl skeleton-shimmer" />
           <div className="space-y-2 flex flex-col items-center">
             <div className="h-4 w-40 rounded-md skeleton-shimmer" />
@@ -126,7 +135,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
           </div>
         </div>
 
-        <div className="h-12 w-full rounded-2xl bg-white border border-[#E5E7EB] px-4 flex items-center justify-center" aria-hidden="true">
+        <div className="h-12 w-full rounded-2xl bg-[#FAF6EE] border border-[#DFC7A4] px-4 flex items-center justify-center" aria-hidden="true">
           <div className="h-4 w-32 rounded-md skeleton-shimmer" />
         </div>
       </div>
@@ -139,7 +148,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
         role="status"
         aria-live="polite"
         aria-label="Loading alerts"
-        className="px-4 pt-3 pb-8 space-y-5"
+        className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-5"
       >
         <span className="sr-only">Loading alerts...</span>
 
@@ -149,7 +158,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
         </div>
 
         {/* Browser reminders card skeleton */}
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3" aria-hidden="true">
+        <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3" aria-hidden="true">
           <div className="flex items-start gap-3">
             <div className="h-10 w-10 rounded-xl shrink-0 skeleton-shimmer" />
             <div className="flex-1 space-y-2">
@@ -167,7 +176,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
           {[0, 1].map((idx) => (
             <div
               key={`alert-${idx}`}
-              className="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 space-y-3"
+              className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-3.5 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-2 flex-1">
@@ -190,7 +199,7 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
         role="status"
         aria-live="polite"
         aria-label="Loading document details"
-        className="px-4 pt-3 pb-8 space-y-4"
+        className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-4"
       >
         <span className="sr-only">Loading document details...</span>
 
@@ -199,14 +208,14 @@ export function TabSkeleton({ variant }: TabSkeletonProps) {
           <div className="h-9 w-24 rounded-lg skeleton-shimmer" />
         </div>
 
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3" aria-hidden="true">
+        <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3" aria-hidden="true">
           <div className="h-40 w-full rounded-xl skeleton-shimmer" />
           <div className="h-5 w-2/3 rounded-md skeleton-shimmer" />
           <div className="h-6 w-32 rounded-full skeleton-shimmer" />
           <div className="h-3 w-1/2 rounded-md skeleton-shimmer" />
         </div>
 
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3" aria-hidden="true">
+        <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3" aria-hidden="true">
           <div className="h-4 w-32 rounded-md skeleton-shimmer" />
           {[0, 1, 2].map((idx) => (
             <div key={`chk-${idx}`} className="flex items-center justify-between">

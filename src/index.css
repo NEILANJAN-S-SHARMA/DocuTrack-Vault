@@ -2,17 +2,28 @@
 
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-forest: #1B4D3E;
-  --color-forest-hover: #143B2F;
-  --color-canvas: #F9FAFB;
-  --color-border-subtle: #E5E7EB;
+  --color-warm-white: #FAF6EE;
+  --color-cream-canvas: #F2E5D0;
+  --color-cream-tint: #EBD8BB;
+  --color-cream-border: #DFC7A4;
+  --color-walnut: #5A3E2B;
+  --color-walnut-hover: #473021;
+  --color-walnut-deep: #3D2818;
+  --color-walnut-muted: #765B48;
+  --color-walnut-soft: #F3EEEA;
+  --color-walnut-border: #D9CEC5;
+  --color-amber-glow: #D5851F;
+  --color-amber-soft: #FBF1E3;
+  --color-amber-border: #E9C18A;
+  --color-amber-deep: #8F5610;
+  --color-amber-ink: #78460C;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F9FAFB;
-    color: #111827;
+    background-color: #F2E5D0;
+    color: #5A3E2B;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -20,7 +31,8 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: #F9FAFB;
+    background-color: #F2E5D0;
+    color: #5A3E2B;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -130,9 +142,9 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #EBECEE 25%,
-    #F6F7F8 50%,
-    #EBECEE 75%
+    #EBD8BB 25%,
+    #F7EFE2 50%,
+    #EBD8BB 75%
   );
   background-size: 200% 100%;
   animation: skeletonShimmer 1s ease-in-out infinite;

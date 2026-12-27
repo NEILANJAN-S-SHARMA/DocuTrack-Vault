@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
+import { Loader2, Lock, Plus, Settings, ShieldCheck } from 'lucide-react';
 import type { ActiveTab, VaultDocument } from './types';
 import { auth } from './firebase';
 import { mergeDocuments, type VaultBackupPayload } from './utils/backup';
@@ -29,6 +29,7 @@ import { fetchUserAccountProfile, type UserAccountDoc } from './utils/userProfil
 import { AlertsView } from './components/AlertsView';
 import { AuthErrorBoundary } from './components/AuthErrorBoundary';
 import { BottomNav } from './components/BottomNav';
+import { DesktopSidebar } from './components/DesktopSidebar';
 import { DocumentDetailView } from './components/DocumentDetailView';
 import { LockScreen } from './components/LockScreen';
 import { LoginView } from './components/LoginView';
@@ -350,10 +351,10 @@ function VaultApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-dvh bg-[#F9FAFB] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-[#1B4D3E]">
-          <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-          <span className="text-xs font-medium text-[#6B7280]">Loading DocuTrack Vault...</span>
+      <div className="min-h-dvh bg-[#F2E5D0] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-[#5A3E2B]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#D5851F]" aria-hidden="true" />
+          <span className="text-xs font-medium text-[#765B48]">Loading DocuTrack Vault...</span>
         </div>
       </div>
     );
@@ -379,21 +380,41 @@ function VaultApp() {
       ? 'google'
       : 'password');
 
+  const desktopTitle = selectedDoc
+    ? selectedDoc.name
+    : activeTab === 'scan'
+      ? 'Add / Scan Document'
+      : activeTab === 'alerts'
+        ? 'Alerts'
+        : 'Vault';
+
   return (
-    <div className="fixed inset-0 bg-[#F9FAFB] flex justify-center overflow-hidden">
-      <div className="relative w-full max-w-md h-full bg-[#F9FAFB] sm:border-x sm:border-[#E5E7EB] flex flex-col overflow-hidden">
-        {/* Static top header */}
-        <header className="shrink-0 z-30 h-14 px-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+    <div className="fixed inset-0 bg-[#F2E5D0] flex overflow-hidden">
+      {/* Desktop / Tablet Sidebar Navigation */}
+      <DesktopSidebar
+        activeTab={selectedDoc ? 'vault' : activeTab}
+        alertsCount={alertsCount}
+        securityEnabled={securityConfig.enabled}
+        accountName={accountProfile?.displayName ?? currentUser.displayName}
+        accountEmail={currentUser.email}
+        onTabChange={navigateTab}
+        onLockNow={() => setIsLocked(true)}
+        onOpenSettings={() => setShowSettings(true)}
+      />
+
+      <div className="relative flex-1 min-w-0 h-full bg-[#F2E5D0] flex flex-col overflow-hidden">
+        {/* Mobile-only static top header */}
+        <header className="md:hidden shrink-0 z-30 h-14 px-4 bg-[#5A3E2B] border-b border-[#473021] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigateTab('vault')}
-            className="flex items-center gap-2 text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40 rounded-lg py-1"
+            className="flex items-center gap-2 text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F] rounded-lg py-1"
           >
-            <span className="h-7 w-7 rounded-lg bg-[#1B4D3E] text-white flex items-center justify-center shrink-0">
+            <span className="h-7 w-7 rounded-lg bg-[#D5851F] text-[#3D2818] flex items-center justify-center shrink-0">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight text-[#111827] whitespace-nowrap truncate">
-              DocuTrack Vault
+            <span className="text-[15px] font-semibold tracking-tight text-[#FAF6EE] whitespace-nowrap truncate">
+              DocuTrack<span className="text-[#D5851F]">.</span> Vault
             </span>
           </button>
 
@@ -402,7 +423,7 @@ function VaultApp() {
               <button
                 type="button"
                 onClick={handleClearStarters}
-                className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-medium text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] whitespace-nowrap shrink-0 transition-colors"
+                className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-medium text-[#F2E5D0]/85 hover:text-[#FAF6EE] hover:bg-[#473021] whitespace-nowrap shrink-0 transition-colors"
               >
                 Clear starters
               </button>
@@ -412,7 +433,7 @@ function VaultApp() {
                 type="button"
                 onClick={() => setIsLocked(true)}
                 aria-label="Lock vault now"
-                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#4B5563] hover:text-[#1B4D3E] hover:bg-[#F3F4F6] transition-colors"
+                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#D5851F] hover:text-[#FAF6EE] hover:bg-[#473021] transition-colors"
               >
                 <Lock className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -421,75 +442,126 @@ function VaultApp() {
               type="button"
               onClick={() => setShowSettings(true)}
               aria-label="Open settings"
-              className="h-9 w-9 rounded-lg flex items-center justify-center text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors"
+              className="h-9 w-9 rounded-lg flex items-center justify-center text-[#F2E5D0]/85 hover:text-[#D5851F] hover:bg-[#473021] transition-colors"
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>
 
+        {/* Desktop / Tablet top workspace bar */}
+        <header className="hidden md:flex shrink-0 z-30 h-16 px-6 lg:px-8 bg-[#FAF6EE] border-b border-[#DFC7A4] items-center justify-between gap-6">
+          <div className="min-w-0 flex items-center gap-2">
+            {selectedDoc ? (
+              <>
+                <button
+                  type="button"
+                  onClick={closeDocumentDetail}
+                  className="text-sm font-medium text-[#765B48] hover:text-[#5A3E2B] whitespace-nowrap shrink-0 transition-colors"
+                >
+                  Vault
+                </button>
+                <span className="text-[#DFC7A4]" aria-hidden="true">/</span>
+                <h1 className="text-base font-semibold tracking-tight text-[#5A3E2B] truncate">
+                  {selectedDoc.name}
+                </h1>
+              </>
+            ) : (
+              <h1 className="text-lg font-semibold tracking-tight text-[#5A3E2B] whitespace-nowrap">
+                {desktopTitle}
+              </h1>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {hasStarterItems && !selectedDoc && activeTab === 'vault' && (
+              <button
+                type="button"
+                onClick={handleClearStarters}
+                className="min-h-[38px] px-3.5 rounded-xl border border-[#DFC7A4] bg-[#FAF6EE] hover:bg-[#F2E5D0] text-xs font-medium text-[#765B48] hover:text-[#5A3E2B] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+              >
+                Clear starters
+              </button>
+            )}
+            {!selectedDoc && activeTab !== 'scan' && (
+              <button
+                type="button"
+                onClick={() => navigateTab('scan')}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+              >
+                <Plus className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
+                <span>Add Document</span>
+              </button>
+            )}
+          </div>
+        </header>
+
         {/* Independently scrollable main area with smooth transitions & skeleton loading */}
         <main ref={mainRef} className="flex-1 min-h-0 app-scroll">
-          <div
-            key={`${selectedDoc ? `detail-${selectedDoc.id}` : `tab-${activeTab}`}-${isTabLoading ? 'skeleton' : 'ready'}`}
-            className={
-              isTabLoading
-                ? navDirection === 'right'
-                  ? 'tab-enter-right'
-                  : navDirection === 'left'
-                    ? 'tab-enter-left'
-                    : 'view-enter-lift'
-                : 'view-enter-lift'
-            }
-          >
-            {isTabLoading ? (
-              <TabSkeleton
-                variant={
-                  selectedDoc
-                    ? 'detail'
-                    : activeTab === 'scan'
-                      ? 'scan'
-                      : activeTab === 'alerts'
-                        ? 'alerts'
-                        : 'vault'
-                }
-              />
-            ) : selectedDoc ? (
-              <DocumentDetailView
-                doc={selectedDoc}
-                onBack={closeDocumentDetail}
-                onUpdate={handleUpdateDocument}
-                onDelete={handleDeleteDocument}
-              />
-            ) : activeTab === 'scan' ? (
-              <ScanAddView
-                onSaveDocument={handleSaveNewDocument}
-                onCancel={() => navigateTab('vault')}
-              />
-            ) : activeTab === 'alerts' ? (
-              <AlertsView
-                documents={documents}
-                notifPermission={notifPermission}
-                onEnableNotifications={handleEnableNotifications}
-                onSendTestNotification={handleSendTestNotification}
-                onSelectDocument={openDocumentDetail}
-              />
-            ) : (
-              <VaultDashboard
-                documents={documents}
-                onSelectDocument={openDocumentDetail}
-                onStartAdd={() => navigateTab('scan')}
-              />
-            )}
+          <div className="w-full max-w-5xl mx-auto md:px-6 lg:px-8 md:py-5">
+            <div
+              key={`${selectedDoc ? `detail-${selectedDoc.id}` : `tab-${activeTab}`}-${isTabLoading ? 'skeleton' : 'ready'}`}
+              className={
+                isTabLoading
+                  ? navDirection === 'right'
+                    ? 'tab-enter-right'
+                    : navDirection === 'left'
+                      ? 'tab-enter-left'
+                      : 'view-enter-lift'
+                  : 'view-enter-lift'
+              }
+            >
+              {isTabLoading ? (
+                <TabSkeleton
+                  variant={
+                    selectedDoc
+                      ? 'detail'
+                      : activeTab === 'scan'
+                        ? 'scan'
+                        : activeTab === 'alerts'
+                          ? 'alerts'
+                          : 'vault'
+                  }
+                />
+              ) : selectedDoc ? (
+                <DocumentDetailView
+                  doc={selectedDoc}
+                  onBack={closeDocumentDetail}
+                  onUpdate={handleUpdateDocument}
+                  onDelete={handleDeleteDocument}
+                />
+              ) : activeTab === 'scan' ? (
+                <ScanAddView
+                  onSaveDocument={handleSaveNewDocument}
+                  onCancel={() => navigateTab('vault')}
+                />
+              ) : activeTab === 'alerts' ? (
+                <AlertsView
+                  documents={documents}
+                  notifPermission={notifPermission}
+                  onEnableNotifications={handleEnableNotifications}
+                  onSendTestNotification={handleSendTestNotification}
+                  onSelectDocument={openDocumentDetail}
+                />
+              ) : (
+                <VaultDashboard
+                  documents={documents}
+                  onSelectDocument={openDocumentDetail}
+                  onStartAdd={() => navigateTab('scan')}
+                />
+              )}
+            </div>
           </div>
         </main>
 
-        {/* Fixed bottom nav */}
-        <BottomNav
-          activeTab={selectedDoc ? 'vault' : activeTab}
-          alertsCount={alertsCount}
-          onTabChange={navigateTab}
-        />
+        {/* Mobile-only static bottom nav */}
+        <div className="md:hidden shrink-0">
+          <BottomNav
+            activeTab={selectedDoc ? 'vault' : activeTab}
+            alertsCount={alertsCount}
+            onTabChange={navigateTab}
+          />
+        </div>
 
         {/* Settings modal */}
         {showSettings && (
@@ -521,7 +593,7 @@ function VaultApp() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[380px] bg-[#111827] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg text-center"
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:right-6 md:translate-x-0 z-50 w-[calc(100%-2rem)] max-w-[380px] bg-[#5A3E2B] border border-[#D5851F]/50 text-[#FAF6EE] text-xs font-medium px-4 py-3 rounded-xl shadow-lg text-center md:text-left"
           >
             {toast}
           </div>

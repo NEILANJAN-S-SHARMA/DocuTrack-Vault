@@ -92,24 +92,63 @@ export function VaultDashboard({
     };
   }, [documents, searchQuery, activeFilter]);
 
+  const summaryCounts = useMemo(() => {
+    let urgent = 0;
+    let soon = 0;
+    let valid = 0;
+    for (const doc of documents) {
+      const s = getExpiryInfo(doc.expiryDate).status;
+      if (s === 'expired' || s === 'urgent') urgent += 1;
+      else if (s === 'soon') soon += 1;
+      else valid += 1;
+    }
+    return { total: documents.length, urgent, soon, valid };
+  }, [documents]);
+
   const hasFilters = Boolean(searchQuery.trim()) || activeFilter !== 'All';
 
   return (
-    <div className="px-4 pt-3 pb-8 space-y-5">
-      {/* Live search bar with smooth expand & focus animation */}
-      <div className="min-h-[48px] flex items-center">
+    <div className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-5">
+      {/* Live desktop summary bar (single-elevation hairline dividers, zero pill clutter) */}
+      <div className="hidden md:grid grid-cols-4 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl divide-x divide-[#DFC7A4]">
+        <div className="px-5 py-4">
+          <p className="text-xs font-medium text-[#765B48]">Total Documents</p>
+          <p className="mt-1 text-2xl font-semibold text-[#5A3E2B] tabular-nums">{summaryCounts.total}</p>
+        </div>
+        <div className="px-5 py-4">
+          <p className="text-xs font-medium text-[#765B48]">Expired / Urgent</p>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.urgent > 0 ? 'text-[#5A3E2B]' : 'text-[#5A3E2B]/70'}`}>
+            {summaryCounts.urgent}
+          </p>
+        </div>
+        <div className="px-5 py-4">
+          <p className="text-xs font-medium text-[#765B48]">Due in 30 Days</p>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.soon > 0 ? 'text-[#D5851F]' : 'text-[#5A3E2B]/70'}`}>
+            {summaryCounts.soon}
+          </p>
+        </div>
+        <div className="px-5 py-4">
+          <p className="text-xs font-medium text-[#765B48]">Valid</p>
+          <p className="mt-1 text-2xl font-semibold text-[#8F5610] tabular-nums">{summaryCounts.valid}</p>
+        </div>
+      </div>
+
+      {/* Live search bar + category filter buttons (stacked on mobile, balanced row on desktop) */}
+      <div className="space-y-4 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
+      {/* Live search bar with smooth expand & amber-glow focus animation */}
+      <div className="min-h-[48px] flex items-center lg:flex-1 lg:max-w-md">
         <div
-          className={`relative flex-1 min-w-0 flex items-center rounded-xl bg-white border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`relative flex-1 min-w-0 flex items-center rounded-xl bg-[#FAF6EE] border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             isSearchActive
-              ? 'h-12 border-[#1B4D3E] ring-4 ring-[#1B4D3E]/10 shadow-[0_4px_16px_-4px_rgba(27,77,62,0.16)] scale-[1.01] motion-reduce:scale-100'
-              : 'h-11 border-[#E5E7EB] shadow-none scale-100 hover:border-[#D1D5DB]'
+              ? 'h-12 border-[#D5851F] ring-4 ring-[#D5851F]/18 shadow-[0_6px_18px_-6px_rgba(213,133,31,0.28)] scale-[1.01] motion-reduce:scale-100'
+              : 'h-11 border-[#DFC7A4] shadow-none scale-100 hover:border-[#D5851F]/70'
           }`}
         >
           <Search
             className={`h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
               isSearchActive
-                ? 'text-[#1B4D3E] scale-110 motion-reduce:scale-100'
-                : 'text-[#9CA3AF] scale-100'
+                ? 'text-[#D5851F] scale-110 motion-reduce:scale-100'
+                : 'text-[#8F5610] scale-100'
             }`}
             aria-hidden="true"
           />
@@ -128,7 +167,7 @@ export function VaultDashboard({
             }}
             placeholder="Search passport, metro card, licence..."
             aria-label="Search documents"
-            className="w-full h-full pl-10 pr-10 rounded-xl bg-transparent text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
+            className="w-full h-full pl-10 pr-10 rounded-xl bg-transparent text-sm text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden"
           />
           <button
             type="button"
@@ -139,7 +178,7 @@ export function VaultDashboard({
             }}
             aria-label="Clear search"
             tabIndex={searchQuery ? 0 : -1}
-            className={`absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            className={`absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#5A3E2B] hover:bg-[#F2E5D0] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
               searchQuery
                 ? 'opacity-100 scale-100 pointer-events-auto'
                 : 'opacity-0 scale-75 pointer-events-none'
@@ -166,7 +205,7 @@ export function VaultDashboard({
               searchInputRef.current?.blur();
             }}
             tabIndex={isSearchActive ? 0 : -1}
-            className="min-h-[40px] px-2 rounded-lg text-[13px] font-medium text-[#1B4D3E] hover:bg-[#1B4D3E]/[0.08] whitespace-nowrap transition-colors"
+            className="min-h-[40px] px-2 rounded-lg text-[13px] font-medium text-[#5A3E2B] hover:bg-[#D5851F]/18 whitespace-nowrap transition-colors"
           >
             Cancel
           </button>
@@ -174,7 +213,7 @@ export function VaultDashboard({
       </div>
 
       {/* Category filter buttons */}
-      <div className="relative -mx-4">
+      <div className="relative -mx-4 md:mx-0 lg:shrink-0">
         <div
           role="tablist"
           aria-label="Filter documents by category"
@@ -184,7 +223,7 @@ export function VaultDashboard({
               el.scrollLeft += e.deltaY;
             }
           }}
-          className="flex items-center gap-2 filter-scrollbar scroll-px-4 px-4 pr-8 pb-0.5"
+          className="flex items-center gap-2 filter-scrollbar scroll-px-4 px-4 md:px-0 pr-8 md:pr-0 pb-0.5"
         >
           {FILTER_CATEGORIES.map((category) => {
             const isActive = activeFilter === category;
@@ -195,10 +234,10 @@ export function VaultDashboard({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleFilterChange(category)}
-                className={`min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40 ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F] ${
                   isActive
-                    ? 'bg-[#1B4D3E] text-white border-[#1B4D3E]'
-                    : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:border-[#D1D5DB] hover:text-[#111827]'
+                    ? 'bg-[#5A3E2B] text-[#FAF6EE] border-[#5A3E2B]'
+                    : 'bg-[#FAF6EE] text-[#765B48] border-[#DFC7A4] hover:border-[#D5851F] hover:text-[#5A3E2B]'
                 }`}
               >
                 {category}
@@ -208,8 +247,9 @@ export function VaultDashboard({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 bottom-0.5 w-7 bg-gradient-to-l from-[#F9FAFB] to-transparent"
+          className="md:hidden pointer-events-none absolute top-0 right-0 bottom-0.5 w-7 bg-gradient-to-l from-[#F2E5D0] to-transparent"
         />
+      </div>
       </div>
 
       {/* Animated document list container with skeleton shimmer on category filter switch */}
@@ -220,27 +260,27 @@ export function VaultDashboard({
         {isFilterLoading ? (
           <DocumentListSkeleton />
         ) : documents.length === 0 ? (
-          <div className="bg-white border border-[#E5E7EB] rounded-2xl px-6 py-10 text-center">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#1B4D3E]/[0.08] text-[#1B4D3E] flex items-center justify-center mb-3.5">
+          <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl px-6 py-10 text-center">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#8F5610] flex items-center justify-center mb-3.5">
               <FolderOpen className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-semibold text-[#111827]">Your vault is empty</h2>
-            <p className="mt-1.5 text-sm text-[#6B7280] leading-relaxed">
+            <h2 className="text-base font-semibold text-[#5A3E2B]">Your vault is empty</h2>
+            <p className="mt-1.5 text-sm text-[#765B48] leading-relaxed">
               Scan a passport, driving licence, transit card, or insurance PDF to start tracking expiry dates.
             </p>
             <button
               type="button"
               onClick={onStartAdd}
-              className="mt-5 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-sm font-medium transition-colors"
+              className="mt-5 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
               <span>Add or scan document</span>
             </button>
           </div>
         ) : totalVisible === 0 ? (
-          <div className="bg-white border border-[#E5E7EB] rounded-2xl px-6 py-9 text-center">
-            <h2 className="text-sm font-semibold text-[#111827]">No matching documents</h2>
-            <p className="mt-1 text-xs text-[#6B7280]">
+          <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl px-6 py-9 text-center">
+            <h2 className="text-sm font-semibold text-[#5A3E2B]">No matching documents</h2>
+            <p className="mt-1 text-xs text-[#765B48]">
               Try a different search term or reset your active filter.
             </p>
             {hasFilters && (
@@ -250,7 +290,7 @@ export function VaultDashboard({
                   setSearchQuery('');
                   setActiveFilter('All');
                 }}
-                className="mt-4 inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111827] transition-colors"
+                className="mt-4 inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] hover:bg-[#EBD8BB] text-xs font-medium text-[#5A3E2B] transition-colors"
               >
                 Reset filters
               </button>
@@ -264,15 +304,15 @@ export function VaultDashboard({
                 <div className="flex items-center justify-between px-0.5">
                   <h2
                     id="needs-attention-heading"
-                    className="text-sm font-semibold text-[#111827] tracking-tight"
+                    className="text-sm font-semibold text-[#5A3E2B] tracking-tight"
                   >
                     Needs Attention
                   </h2>
-                  <span className="text-xs font-medium text-[#6B7280] tabular-nums">
+                  <span className="text-xs font-medium text-[#8F5610] tabular-nums">
                     {needsAttention.length} {needsAttention.length === 1 ? 'item' : 'items'}
                   </span>
                 </div>
-                <div className="space-y-2.5" data-testid="needs-attention-list">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-4" data-testid="needs-attention-list">
                   {needsAttention.map((doc) => (
                     <DocumentCard key={doc.id} doc={doc} onSelect={onSelectDocument} />
                   ))}
@@ -286,15 +326,15 @@ export function VaultDashboard({
                 <div className="flex items-center justify-between px-0.5">
                   <h2
                     id="valid-docs-heading"
-                    className="text-sm font-semibold text-[#111827] tracking-tight"
+                    className="text-sm font-semibold text-[#5A3E2B] tracking-tight"
                   >
                     {needsAttention.length > 0 ? 'Valid Documents' : 'Documents'}
                   </h2>
-                  <span className="text-xs font-medium text-[#6B7280] tabular-nums">
+                  <span className="text-xs font-medium text-[#8F5610] tabular-nums">
                     {validDocs.length} {validDocs.length === 1 ? 'item' : 'items'}
                   </span>
                 </div>
-                <div className="space-y-2.5" data-testid="valid-docs-list">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-4" data-testid="valid-docs-list">
                   {validDocs.map((doc) => (
                     <DocumentCard key={doc.id} doc={doc} onSelect={onSelectDocument} />
                   ))}

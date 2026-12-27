@@ -186,13 +186,13 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
   const isPdf = fileMimeType === 'application/pdf';
 
   return (
-    <div className="px-4 pt-3 pb-8 space-y-4">
+    <div className={`px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-4 ${mode === 'manual' ? 'max-w-2xl mx-auto' : 'max-w-3xl mx-auto'}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827] tracking-tight">
+          <h2 className="text-lg font-semibold text-[#5A3E2B] tracking-tight md:hidden">
             {mode === 'choose' ? 'Add Document' : 'Review & Save'}
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-[#765B48] mt-0.5">
             {mode === 'choose'
               ? 'Scan a card or PDF to auto-fill expiry details'
               : 'Verify the expiry date and reminder schedule'}
@@ -201,7 +201,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-[40px] px-3 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]"
+          className="min-h-[40px] px-3 rounded-lg text-xs font-medium text-[#765B48] hover:text-[#5A3E2B] hover:bg-[#EBD8BB]"
         >
           Cancel
         </button>
@@ -230,13 +230,13 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
       {uploadError && (
         <div
           role="alert"
-          className="bg-red-50 border border-red-200 rounded-2xl p-3.5 space-y-2.5"
+          className="bg-[#FBF1E3] border border-[#D5851F] rounded-2xl p-3.5 space-y-2.5"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-[#D5851F] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-red-800">Scan could not be completed</p>
-              <p className="text-xs text-red-700 mt-0.5 leading-relaxed">{uploadError}</p>
+              <p className="text-xs font-semibold text-[#5A3E2B]">Scan could not be completed</p>
+              <p className="text-xs text-[#8F5610] mt-0.5 leading-relaxed">{uploadError}</p>
             </div>
           </div>
           {mode !== 'manual' && (
@@ -246,7 +246,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 setMode('manual');
                 setTimeout(() => dateInputRef.current?.focus(), 80);
               }}
-              className="w-full min-h-[40px] rounded-xl bg-white border border-red-200 text-xs font-medium text-red-800 hover:bg-red-100/50 transition-colors"
+              className="w-full min-h-[40px] rounded-xl bg-[#FAF6EE] border border-[#E9C18A] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0] transition-colors"
             >
               Enter manually instead
             </button>
@@ -256,51 +256,64 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
 
       {/* Upload / Scan Option Picker */}
       {mode === 'choose' && (
-        <div className="space-y-3">
-          <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 text-center space-y-4">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#1B4D3E]/[0.08] text-[#1B4D3E] flex items-center justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-stretch">
+          <div className="md:col-span-7 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 text-center space-y-4 flex flex-col justify-center">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#8F5610] flex items-center justify-center">
               <Camera className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-[#111827]">
+              <h3 className="text-sm md:text-base font-semibold text-[#5A3E2B]">
                 Scan card or upload PDF
               </h3>
-              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+              <p className="text-xs md:text-sm text-[#765B48] mt-1 leading-relaxed max-w-sm mx-auto">
                 Supports Indian passports, driving licences, metro cards, insurance policies, and student IDs up to 8 MB.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
               >
-                <Camera className="h-4 w-4" aria-hidden="true" />
+                <Camera className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
                 <span>Take Photo</span>
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full min-h-[44px] px-4 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#1B4D3E]/40 text-[#111827] text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#F2E5D0] text-[#5A3E2B] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
               >
-                <Upload className="h-4 w-4 text-[#4B5563]" aria-hidden="true" />
-                <span>Upload Image or PDF</span>
+                <Upload className="h-4 w-4 text-[#8F5610]" aria-hidden="true" />
+                <span>Upload File / PDF</span>
               </button>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setMode('manual');
-              setUploadError('');
-            }}
-            className="w-full min-h-[48px] px-4 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#1B4D3E]/40 text-sm font-medium text-[#111827] flex items-center justify-center gap-2 transition-colors"
-          >
-            <PenLine className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
-            <span>Manual Entry</span>
-          </button>
+          <div className="md:col-span-5 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 flex flex-col justify-between gap-4">
+            <div className="space-y-2 text-center md:text-left">
+              <div className="mx-auto md:mx-0 h-11 w-11 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] hidden md:flex items-center justify-center">
+                <PenLine className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="hidden md:block text-base font-semibold text-[#5A3E2B]">
+                Enter manually
+              </h3>
+              <p className="hidden md:block text-sm text-[#765B48] leading-relaxed">
+                Prefer typing details yourself? Add the document name, category, expiry date, and reminder preferences directly.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('manual');
+                setUploadError('');
+              }}
+              className="w-full min-h-[48px] px-4 rounded-xl bg-[#F2E5D0] md:bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#FBF1E3]/70 text-sm font-medium text-[#5A3E2B] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+            >
+              <PenLine className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
+              <span>Manual Entry</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -309,24 +322,24 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Attached preview card (always kept on Case B error!) */}
           {(thumbnailDataUrl || fileName) && (
-            <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3 flex items-center gap-3">
+            <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-3 flex items-center gap-3">
               {thumbnailDataUrl && !isPdf ? (
                 <img
                   src={thumbnailDataUrl}
                   alt="Uploaded document preview"
-                  className="h-16 w-16 rounded-xl object-cover border border-[#E5E7EB] shrink-0"
+                  className="h-16 w-16 rounded-xl object-cover border border-[#DFC7A4] shrink-0"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="h-16 w-16 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] flex items-center justify-center text-[#1B4D3E] shrink-0">
+                <div className="h-16 w-16 rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] flex items-center justify-center text-[#8F5610] shrink-0">
                   <FileText className="h-6 w-6" aria-hidden="true" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-[#111827] truncate">
+                <p className="text-xs font-medium text-[#5A3E2B] truncate">
                   {fileName || 'Attached scan'}
                 </p>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">
+                <p className="text-[11px] text-[#765B48] mt-0.5">
                   {isScanning
                     ? 'Reading document with Vision OCR...'
                     : thumbnailDataUrl
@@ -337,7 +350,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-1 text-[11px] font-medium text-[#1B4D3E] hover:underline"
+                    className="mt-1 text-[11px] font-medium text-[#8F5610] hover:underline"
                   >
                     Replace file
                   </button>
@@ -347,7 +360,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 type="button"
                 onClick={clearAttachment}
                 aria-label="Remove attached scan"
-                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] shrink-0"
+                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#5A3E2B] hover:bg-[#F2E5D0] shrink-0"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -356,11 +369,11 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
 
           {/* Live OCR scanning progress card */}
           {isScanning && (
-            <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center gap-3">
-              <Loader2 className="h-5 w-5 text-[#1B4D3E] animate-spin shrink-0" aria-hidden="true" />
+            <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 flex items-center gap-3">
+              <Loader2 className="h-5 w-5 text-[#D5851F] animate-spin shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-sm font-medium text-[#111827]">Scanning document...</p>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-sm font-medium text-[#5A3E2B]">Scanning document...</p>
+                <p className="text-xs text-[#765B48] mt-0.5">
                   Extracting document name, category, and expiry date.
                 </p>
               </div>
@@ -372,33 +385,33 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
             <div
               role="alert"
               data-testid="low-confidence-banner"
-              className="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5"
+              className="bg-[#FBF1E3] border border-[#D5851F] rounded-2xl p-3.5 space-y-2.5"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
-                  className="h-4 w-4 text-amber-800 shrink-0 mt-0.5"
+                  className="h-4 w-4 text-[#D5851F] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs font-semibold text-amber-900">
+                  <p className="text-xs font-semibold text-[#5A3E2B]">
                     Could not reliably read expiry date
                   </p>
-                  <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#8F5610] mt-0.5 leading-relaxed">
                     {ocrReason ||
                       'Glare, blur, or missing date detected. Enter or verify the expiry date manually before saving.'}
                   </p>
                 </div>
               </div>
 
-              <label className="flex items-center justify-between gap-3 pt-2 border-t border-amber-200/80 cursor-pointer">
-                <span className="text-xs font-medium text-amber-900">
+              <label className="flex items-center justify-between gap-3 pt-2 border-t border-[#E9C18A] cursor-pointer">
+                <span className="text-xs font-medium text-[#5A3E2B]">
                   Enable 7-day backup alert
                 </span>
                 <input
                   type="checkbox"
                   checked={backup7Day}
                   onChange={(e) => setBackup7Day(e.target.checked)}
-                  className="h-4 w-4 accent-[#1B4D3E] rounded"
+                  className="h-4 w-4 accent-[#5A3E2B] rounded"
                 />
               </label>
             </div>
@@ -406,27 +419,27 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
 
           {/* High / medium confidence confirmation notice */}
           {!isScanning && !needsVerification && ocrConfidence && (
-            <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2.5">
+            <div className="bg-[#FBF1E3] border border-[#D5851F]/60 rounded-2xl p-3 flex items-start gap-2.5">
               <CheckCircle2
-                className="h-4 w-4 text-[#1B4D3E] shrink-0 mt-0.5"
+                className="h-4 w-4 text-[#8F5610] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-xs font-semibold text-[#1B4D3E]">
+                <p className="text-xs font-semibold text-[#78460C]">
                   Details extracted ({ocrConfidence} confidence)
                 </p>
-                <p className="text-xs text-[#1B4D3E]/85 mt-0.5 leading-relaxed">{ocrReason}</p>
+                <p className="text-xs text-[#8F5610] mt-0.5 leading-relaxed">{ocrReason}</p>
               </div>
             </div>
           )}
 
           {/* Form fields */}
-          <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-4">
+          <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-4">
             {!thumbnailDataUrl && !isScanning && (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full min-h-[42px] px-3 rounded-xl border border-dashed border-[#D1D5DB] hover:border-[#1B4D3E]/50 text-xs font-medium text-[#4B5563] hover:text-[#1B4D3E] flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-dashed border-[#D5851F]/70 hover:border-[#5A3E2B] text-xs font-medium text-[#8F5610] hover:text-[#5A3E2B] flex items-center justify-center gap-2 transition-colors"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Attach a photo or PDF scan (optional)</span>
@@ -436,7 +449,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
             <div>
               <label
                 htmlFor="doc-name"
-                className="block text-xs font-medium text-[#374151] mb-1.5"
+                className="block text-xs font-medium text-[#5A3E2B] mb-1.5"
               >
                 Document Name
               </label>
@@ -447,14 +460,14 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., HDFC Health Insurance, Metro Smart Card"
                 disabled={isScanning}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#1B4D3E] focus:ring-2 focus:ring-[#1B4D3E]/15"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25"
               />
             </div>
 
             <div>
               <label
                 htmlFor="doc-category"
-                className="block text-xs font-medium text-[#374151] mb-1.5"
+                className="block text-xs font-medium text-[#5A3E2B] mb-1.5"
               >
                 Category
               </label>
@@ -463,7 +476,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 value={category}
                 onChange={(e) => setCategory(e.target.value as DocumentCategory)}
                 disabled={isScanning}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] focus:outline-none focus:bg-white focus:border-[#1B4D3E] focus:ring-2 focus:ring-[#1B4D3E]/15"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -477,7 +490,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
               <label
                 htmlFor="doc-expiry"
                 className={`block text-xs font-medium mb-1.5 ${
-                  needsVerification ? 'text-amber-900' : 'text-[#374151]'
+                  needsVerification ? 'text-[#8F5610]' : 'text-[#5A3E2B]'
                 }`}
               >
                 Expiry Date {needsVerification ? '(required — please verify)' : ''}
@@ -491,14 +504,14 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 max="2100-12-31"
                 onChange={(e) => setExpiryDate(e.target.value)}
                 disabled={isScanning}
-                className={`w-full h-11 px-3.5 rounded-xl text-sm text-[#111827] tabular-nums focus:outline-none ${
+                className={`w-full h-11 px-3.5 rounded-xl text-sm text-[#5A3E2B] tabular-nums focus:outline-none ${
                   needsVerification
-                    ? 'bg-amber-50/60 border-2 border-amber-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-300/40'
-                    : 'bg-[#F9FAFB] border border-[#E5E7EB] focus:bg-white focus:border-[#1B4D3E] focus:ring-2 focus:ring-[#1B4D3E]/15'
+                    ? 'bg-[#FBF1E3]/70 border-2 border-[#D5851F] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/30'
+                    : 'bg-[#F2E5D0]/60 border border-[#DFC7A4] focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25'
                 }`}
               />
               {!expiryDate && !needsVerification && (
-                <p className="mt-1 text-[11px] text-[#6B7280]">
+                <p className="mt-1 text-[11px] text-[#765B48]">
                   Today is {toLocalIsoDate()}
                 </p>
               )}
@@ -507,7 +520,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
             <div>
               <label
                 htmlFor="doc-note"
-                className="block text-xs font-medium text-[#374151] mb-1.5"
+                className="block text-xs font-medium text-[#5A3E2B] mb-1.5"
               >
                 Issuer or Note (optional)
               </label>
@@ -518,13 +531,13 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 onChange={(e) => setIssuerNote(e.target.value)}
                 placeholder="e.g., Policy ending 4921, Semester 5 pass"
                 disabled={isScanning}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#1B4D3E] focus:ring-2 focus:ring-[#1B4D3E]/15"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25"
               />
             </div>
 
             {/* Reminder Toggles */}
-            <fieldset className="pt-2 border-t border-[#E5E7EB] space-y-2">
-              <legend className="text-xs font-medium text-[#374151] mb-1">
+            <fieldset className="pt-2 border-t border-[#DFC7A4] space-y-2">
+              <legend className="text-xs font-medium text-[#5A3E2B] mb-1">
                 Reminders
               </legend>
               {[
@@ -536,12 +549,12 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                   key={item.label}
                   className="flex items-center justify-between gap-2 min-h-[36px] cursor-pointer"
                 >
-                  <span className="text-sm text-[#374151]">{item.label}</span>
+                  <span className="text-sm text-[#5A3E2B]">{item.label}</span>
                   <input
                     type="checkbox"
                     checked={item.checked}
                     onChange={(e) => item.set(e.target.checked)}
-                    className="h-4 w-4 accent-[#1B4D3E] rounded"
+                    className="h-4 w-4 accent-[#5A3E2B] rounded"
                   />
                 </label>
               ))}
@@ -550,21 +563,21 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
 
           {/* Case A explicit confirmation checkbox */}
           {needsVerification && !isScanning && (
-            <label className="flex items-start gap-2.5 bg-white border border-amber-200 rounded-2xl p-3.5 cursor-pointer">
+            <label className="flex items-start gap-2.5 bg-[#FAF6EE] border border-[#E9C18A] rounded-2xl p-3.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={userConfirmed}
                 onChange={(e) => setUserConfirmed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#1B4D3E] rounded shrink-0"
+                className="mt-0.5 h-4 w-4 accent-[#5A3E2B] rounded shrink-0"
               />
-              <span className="text-xs text-[#374151] leading-relaxed">
+              <span className="text-xs text-[#5A3E2B] leading-relaxed">
                 I have checked the document name and expiry date against the original card or file.
               </span>
             </label>
           )}
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-red-700 px-1">
+            <p role="alert" className="text-xs font-medium text-[#8F5610] px-1">
               {formError}
             </p>
           )}
@@ -572,7 +585,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
           <button
             type="submit"
             disabled={isSaveDisabled}
-            className="w-full min-h-[48px] px-4 rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] disabled:bg-[#D1D5DB] disabled:text-[#6B7280] disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
+            className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] disabled:bg-[#DFC7A4] disabled:text-[#3D2818] disabled:cursor-not-allowed text-[#FAF6EE] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
           >
             {needsVerification ? 'Verify & Save' : 'Save to Vault'}
           </button>

@@ -242,19 +242,19 @@ export function SettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
-      className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 z-50 bg-[#3D2818]/50 flex items-end sm:items-center justify-center sm:p-4"
     >
-      <div className="w-full max-w-md max-h-[90dvh] bg-[#F9FAFB] rounded-t-3xl sm:rounded-2xl border border-[#E5E7EB] flex flex-col overflow-hidden">
+      <div className="w-full max-w-md max-h-[90dvh] bg-[#F2E5D0] rounded-t-3xl sm:rounded-2xl border border-[#DFC7A4] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#E5E7EB] shrink-0">
-          <h2 id="settings-modal-title" className="text-base font-semibold text-[#111827]">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#5A3E2B] border-b border-[#473021] shrink-0">
+          <h2 id="settings-modal-title" className="text-base font-semibold text-[#FAF6EE]">
             Settings
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="h-9 w-9 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6]"
+            className="h-9 w-9 rounded-lg flex items-center justify-center text-[#F2E5D0]/85 hover:text-[#D5851F] hover:bg-[#473021]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -264,16 +264,16 @@ export function SettingsModal({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-6 space-y-4">
           {/* Account Section */}
           {accountEmail && (
-            <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+            <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-xl bg-[#1B4D3E]/[0.08] text-[#1B4D3E] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[#FBF1E3] border border-[#E9C18A] text-[#8F5610] flex items-center justify-center shrink-0">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-[#111827] truncate">
+                  <h3 className="text-sm font-semibold text-[#5A3E2B] truncate">
                     {accountName || 'DocuTrack Account'}
                   </h3>
-                  <p className="text-xs text-[#6B7280] truncate">
+                  <p className="text-xs text-[#765B48] truncate">
                     {accountEmail}
                     {authProvider ? ` · ${authProvider === 'google' ? 'Google' : 'Email'}` : ''}
                   </p>
@@ -282,23 +282,23 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void onSignOut()}
-                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] hover:bg-[#EBD8BB] text-xs font-medium text-[#5A3E2B] flex items-center justify-center gap-1.5 transition-colors"
               >
-                <LogOut className="h-3.5 w-3.5 text-[#4B5563]" aria-hidden="true" />
+                <LogOut className="h-3.5 w-3.5 text-[#5A3E2B]" aria-hidden="true" />
                 <span>Sign Out</span>
               </button>
             </section>
           )}
 
           {/* Security Lock Section */}
-          <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+          <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-xl bg-[#1B4D3E]/[0.08] text-[#1B4D3E] flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] flex items-center justify-center shrink-0">
                 <Lock className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-[#111827]">Security Lock</h3>
-                <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+                <h3 className="text-sm font-semibold text-[#5A3E2B]">Security Lock</h3>
+                <p className="text-xs text-[#765B48] mt-0.5 leading-relaxed">
                   {securityConfig.enabled
                     ? 'Protected with a local 4-digit PIN when minimized or restarted.'
                     : 'Set a 4-digit PIN or biometrics to lock DocuTrack Vault on this device.'}
@@ -315,14 +315,14 @@ export function SettingsModal({
                       resetPinForm();
                       setPinAction('setup');
                     }}
-                    className="w-full min-h-[42px] px-4 rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-xs font-semibold transition-colors"
+                    className="w-full min-h-[42px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-xs font-semibold transition-colors"
                   >
                     Set 4-Digit PIN
                   </button>
                 ) : (
                   <>
                     <div className="flex items-center justify-between gap-3 py-1">
-                      <span className="text-xs font-medium text-[#374151]">
+                      <span className="text-xs font-medium text-[#5A3E2B]">
                         Auto-lock when minimized or closed
                       </span>
                       <button
@@ -336,25 +336,25 @@ export function SettingsModal({
                             lockOnBackground: !securityConfig.lockOnBackground,
                           })
                         }
-                        className={`relative inline-flex items-center h-6 w-11 p-0.5 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40 ${
-                          securityConfig.lockOnBackground ? 'bg-[#1B4D3E]' : 'bg-[#D1D5DB]'
+                        className={`relative inline-flex items-center h-6 w-11 p-0.5 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F] ${
+                          securityConfig.lockOnBackground ? 'bg-[#D5851F]' : 'bg-[#D9CEC5]'
                         }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transform transition-transform ${
+                          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-[#FAF6EE] shadow-sm transform transition-transform ${
                             securityConfig.lockOnBackground ? 'translate-x-5' : 'translate-x-0'
                           }`}
                         />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 py-1 border-t border-[#F3F4F6]">
+                    <div className="flex items-center justify-between gap-3 py-1 border-t border-[#F2E5D0]">
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#374151] flex items-center gap-1.5">
-                          <Fingerprint className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                        <p className="text-xs font-medium text-[#5A3E2B] flex items-center gap-1.5">
+                          <Fingerprint className="h-3.5 w-3.5 text-[#D5851F]" aria-hidden="true" />
                           <span>Biometric Unlock</span>
                         </p>
-                        <p className="text-[11px] text-[#6B7280] mt-0.5">
+                        <p className="text-[11px] text-[#765B48] mt-0.5">
                           {webAuthnSupported
                             ? biometricsAvailable
                               ? 'Use Face ID, Touch ID, or device fingerprint'
@@ -368,8 +368,8 @@ export function SettingsModal({
                         onClick={() => void handleToggleBiometrics()}
                         className={`min-h-[34px] px-3 rounded-lg text-xs font-medium border shrink-0 transition-colors ${
                           securityConfig.biometricsEnabled
-                            ? 'bg-emerald-50 border-emerald-200 text-[#1B4D3E]'
-                            : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#111827] hover:bg-[#F3F4F6] disabled:opacity-50'
+                            ? 'bg-[#D5851F]/22 border-[#D5851F]/55 text-[#78460C]'
+                            : 'bg-[#F2E5D0] border-[#DFC7A4] text-[#5A3E2B] hover:bg-[#EBD8BB] disabled:opacity-50'
                         }`}
                       >
                         {isSettingBiometrics
@@ -387,7 +387,7 @@ export function SettingsModal({
                           resetPinForm();
                           setPinAction('change');
                         }}
-                        className="min-h-[38px] px-3 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs font-medium text-[#111827]"
+                        className="min-h-[38px] px-3 rounded-xl border border-[#DFC7A4] bg-[#FAF6EE] hover:bg-[#F2E5D0] text-xs font-medium text-[#5A3E2B]"
                       >
                         Change PIN
                       </button>
@@ -397,7 +397,7 @@ export function SettingsModal({
                           onClose();
                           onLockNow();
                         }}
-                        className="min-h-[38px] px-3 rounded-xl border border-[#1B4D3E]/25 bg-[#1B4D3E]/[0.06] hover:bg-[#1B4D3E]/[0.12] text-xs font-medium text-[#1B4D3E]"
+                        className="min-h-[38px] px-3 rounded-xl border border-[#D5851F]/55 bg-[#D5851F]/18 hover:bg-[#D5851F]/28 text-xs font-medium text-[#78460C]"
                       >
                         Lock Now
                       </button>
@@ -408,7 +408,7 @@ export function SettingsModal({
                         resetPinForm();
                         setPinAction('disable');
                       }}
-                      className="w-full min-h-[36px] text-xs font-medium text-red-700 hover:bg-red-50 rounded-xl transition-colors"
+                      className="w-full min-h-[36px] text-xs font-medium text-[#8F5610] hover:bg-[#FBF1E3] rounded-xl transition-colors"
                     >
                       Disable Security Lock
                     </button>
@@ -421,7 +421,7 @@ export function SettingsModal({
                   <div>
                     <label
                       htmlFor="current-pin"
-                      className="block text-xs font-medium text-[#374151] mb-1"
+                      className="block text-xs font-medium text-[#5A3E2B] mb-1"
                     >
                       Current 4-digit PIN
                     </label>
@@ -433,7 +433,7 @@ export function SettingsModal({
                       value={currentPinInput}
                       onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
                       placeholder="••••"
-                      className="w-full h-10 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm tracking-[0.4em] tabular-nums focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+                      className="w-full h-10 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] tracking-[0.4em] tabular-nums focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
                     />
                   </div>
                 )}
@@ -443,7 +443,7 @@ export function SettingsModal({
                     <div>
                       <label
                         htmlFor="new-pin"
-                        className="block text-xs font-medium text-[#374151] mb-1"
+                        className="block text-xs font-medium text-[#5A3E2B] mb-1"
                       >
                         {pinAction === 'change' ? 'New 4-digit PIN' : 'Choose a 4-digit PIN'}
                       </label>
@@ -455,13 +455,13 @@ export function SettingsModal({
                         value={newPinInput}
                         onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
                         placeholder="••••"
-                        className="w-full h-10 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm tracking-[0.4em] tabular-nums focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+                        className="w-full h-10 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] tracking-[0.4em] tabular-nums focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="confirm-pin"
-                        className="block text-xs font-medium text-[#374151] mb-1"
+                        className="block text-xs font-medium text-[#5A3E2B] mb-1"
                       >
                         Confirm 4-digit PIN
                       </label>
@@ -475,7 +475,7 @@ export function SettingsModal({
                           setConfirmPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))
                         }
                         placeholder="••••"
-                        className="w-full h-10 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm tracking-[0.4em] tabular-nums focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+                        className="w-full h-10 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] tracking-[0.4em] tabular-nums focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
                       />
                     </div>
                   </>
@@ -485,16 +485,16 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={resetPinForm}
-                    className="flex-1 min-h-[40px] rounded-xl border border-[#E5E7EB] text-xs font-medium text-[#374151]"
+                    className="flex-1 min-h-[40px] rounded-xl border border-[#DFC7A4] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className={`flex-1 min-h-[40px] rounded-xl text-xs font-semibold text-white ${
+                    className={`flex-1 min-h-[40px] rounded-xl text-xs font-semibold ${
                       pinAction === 'disable'
-                        ? 'bg-red-600 hover:bg-red-700'
-                        : 'bg-[#1B4D3E] hover:bg-[#143B2F]'
+                        ? 'bg-[#D5851F] hover:bg-[#8F5610] hover:text-[#FAF6EE] text-[#3D2818]'
+                        : 'bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE]'
                     }`}
                   >
                     {pinAction === 'disable'
@@ -508,18 +508,18 @@ export function SettingsModal({
             )}
 
             {securityError && (
-              <p role="alert" className="text-xs font-medium text-red-700 flex items-start gap-1.5">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+              <p role="alert" className="text-xs font-medium text-[#8F5610] flex items-start gap-1.5">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#D5851F]" aria-hidden="true" />
                 <span>{securityError}</span>
               </p>
             )}
           </section>
 
           {/* Data Backup & Export Section */}
-          <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+          <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#111827]">Backup & Export</h3>
-              <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+              <h3 className="text-sm font-semibold text-[#5A3E2B]">Backup & Export</h3>
+              <p className="text-xs text-[#765B48] mt-0.5 leading-relaxed">
                 Export your vault documents, scans, checklists, and reminder settings as a JSON file, or restore from an existing backup. PIN settings stay on this device.
               </p>
             </div>
@@ -537,7 +537,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="min-h-[44px] px-3 rounded-xl border border-[#1B4D3E]/25 bg-[#1B4D3E]/[0.07] hover:bg-[#1B4D3E]/[0.12] text-[#1B4D3E] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="min-h-[44px] px-3 rounded-xl border border-[#D5851F]/55 bg-[#D5851F]/18 hover:bg-[#D5851F]/28 text-[#78460C] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Export JSON</span>
@@ -548,9 +548,9 @@ export function SettingsModal({
                   setImportError('');
                   importInputRef.current?.click();
                 }}
-                className="min-h-[44px] px-3 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[#111827] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="min-h-[44px] px-3 rounded-xl border border-[#DFC7A4] bg-[#FAF6EE] hover:bg-[#F2E5D0] text-[#5A3E2B] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Upload className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                <Upload className="h-3.5 w-3.5 text-[#D5851F]" aria-hidden="true" />
                 <span>Import Backup</span>
               </button>
             </div>
@@ -558,22 +558,22 @@ export function SettingsModal({
             {importError && (
               <div
                 role="alert"
-                className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-xs text-red-700 flex items-start gap-2"
+                className="bg-[#FBF1E3] border border-[#D5851F] rounded-xl p-2.5 text-xs text-[#5A3E2B] flex items-start gap-2"
               >
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#D5851F]" aria-hidden="true" />
                 <span>{importError}</span>
               </div>
             )}
 
             {pendingImport && (
-              <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+              <div className="bg-[#FBF1E3] border border-[#D5851F]/55 rounded-xl p-3 space-y-2.5">
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#1B4D3E] shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-[#8F5610] shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#1B4D3E]">
+                    <p className="text-xs font-semibold text-[#78460C]">
                       Backup ready to restore
                     </p>
-                    <p className="text-[11px] text-[#1B4D3E]/90 mt-0.5 tabular-nums">
+                    <p className="text-[11px] text-[#8F5610] mt-0.5 tabular-nums">
                       Found {pendingImport.data.documents.length}{' '}
                       {pendingImport.data.documents.length === 1 ? 'document' : 'documents'} · Exported{' '}
                       {formatReadableDate(pendingImport.exportedAt.slice(0, 10))}
@@ -587,7 +587,7 @@ export function SettingsModal({
                       onImportBackup(pendingImport, 'merge');
                       setPendingImport(null);
                     }}
-                    className="min-h-[38px] px-3 rounded-lg bg-white border border-emerald-300 text-xs font-medium text-[#1B4D3E] hover:bg-emerald-50"
+                    className="min-h-[38px] px-3 rounded-lg bg-[#FAF6EE] border border-[#D5851F]/65 text-xs font-medium text-[#78460C] hover:bg-[#EBD8BB]"
                   >
                     Merge Items
                   </button>
@@ -597,7 +597,7 @@ export function SettingsModal({
                       onImportBackup(pendingImport, 'replace');
                       setPendingImport(null);
                     }}
-                    className="min-h-[38px] px-3 rounded-lg bg-[#1B4D3E] hover:bg-[#143B2F] text-xs font-semibold text-white"
+                    className="min-h-[38px] px-3 rounded-lg bg-[#5A3E2B] hover:bg-[#473021] text-xs font-semibold text-[#FAF6EE]"
                   >
                     Replace Vault
                   </button>
@@ -605,7 +605,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setPendingImport(null)}
-                  className="w-full text-[11px] text-[#4B5563] hover:text-[#111827] py-0.5"
+                  className="w-full text-[11px] text-[#765B48] hover:text-[#5A3E2B] py-0.5"
                 >
                   Cancel import
                 </button>
@@ -614,14 +614,14 @@ export function SettingsModal({
           </section>
 
           {/* Browser Reminders Section */}
-          <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5">
+          <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-2.5">
             <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-xl bg-[#F3F4F6] text-[#374151] flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] flex items-center justify-center shrink-0">
                 <Bell className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-[#111827]">Reminders</h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <h3 className="text-sm font-semibold text-[#5A3E2B]">Reminders</h3>
+                <p className="text-xs text-[#765B48] mt-0.5">
                   {notifPermission === 'granted'
                     ? 'Browser notifications are enabled.'
                     : notifPermission === 'denied'
@@ -637,7 +637,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void onEnableNotifications()}
-                className="w-full min-h-[40px] rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-xs font-semibold"
+                className="w-full min-h-[40px] rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-xs font-semibold"
               >
                 Enable Reminders
               </button>
@@ -646,7 +646,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onSendTestNotification}
-                className="w-full min-h-[38px] rounded-xl border border-[#E5E7EB] text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
+                className="w-full min-h-[38px] rounded-xl border border-[#DFC7A4] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
               >
                 Send Reminder Preview
               </button>
@@ -654,10 +654,10 @@ export function SettingsModal({
           </section>
 
           {/* Starter Items & Vault Storage */}
-          <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5">
+          <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#111827]">Vault Data</h3>
-              <span className="text-xs text-[#6B7280] tabular-nums">
+              <h3 className="text-sm font-semibold text-[#5A3E2B]">Vault Data</h3>
+              <span className="text-xs text-[#765B48] tabular-nums">
                 {documents.length} saved
               </span>
             </div>
@@ -666,9 +666,9 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onClearStarters}
-                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] hover:bg-[#EBD8BB] text-xs font-medium text-[#5A3E2B] flex items-center justify-center gap-1.5"
               >
-                <Trash2 className="h-3.5 w-3.5 text-[#4B5563]" aria-hidden="true" />
+                <Trash2 className="h-3.5 w-3.5 text-[#5A3E2B]" aria-hidden="true" />
                 <span>Clear starter items ({starterCount})</span>
               </button>
             )}
@@ -677,9 +677,9 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onRestoreStarters}
-                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] hover:bg-[#EBD8BB] text-xs font-medium text-[#5A3E2B] flex items-center justify-center gap-1.5"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                <RotateCcw className="h-3.5 w-3.5 text-[#8F5610]" aria-hidden="true" />
                 <span>Load sample Indian documents</span>
               </button>
             )}
@@ -688,22 +688,22 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => setConfirmClearAll(true)}
-                className="w-full min-h-[38px] rounded-xl text-xs font-medium text-red-700 hover:bg-red-50 transition-colors"
+                className="w-full min-h-[38px] rounded-xl text-xs font-medium text-[#8F5610] hover:bg-[#FBF1E3] transition-colors"
               >
                 Clear all documents
               </button>
             )}
 
             {confirmClearAll && (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3 space-y-2">
-                <p className="text-xs text-red-800">
+              <div className="bg-[#FBF1E3] border border-[#D5851F] rounded-xl p-3 space-y-2">
+                <p className="text-xs text-[#5A3E2B]">
                   Remove all {documents.length} documents from this device?
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(false)}
-                    className="min-h-[36px] rounded-lg bg-white border border-red-200 text-xs font-medium text-[#374151]"
+                    className="min-h-[36px] rounded-lg bg-[#FAF6EE] border border-[#E9C18A] text-xs font-medium text-[#5A3E2B]"
                   >
                     Cancel
                   </button>
@@ -713,7 +713,7 @@ export function SettingsModal({
                       setConfirmClearAll(false);
                       onClearAll();
                     }}
-                    className="min-h-[36px] rounded-lg bg-red-600 text-xs font-semibold text-white"
+                    className="min-h-[36px] rounded-lg bg-[#D5851F] text-xs font-semibold text-[#3D2818]"
                   >
                     Clear All
                   </button>

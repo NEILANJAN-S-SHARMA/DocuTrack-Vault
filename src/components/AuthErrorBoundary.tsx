@@ -31,17 +31,17 @@ export class AuthErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-dvh bg-[#F9FAFB] flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-white border border-[#E5E7EB] rounded-2xl p-6 text-center space-y-3">
-            <div className="mx-auto h-11 w-11 rounded-2xl bg-red-50 text-red-700 flex items-center justify-center">
+        <div className="min-h-dvh bg-[#F2E5D0] flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-6 text-center space-y-3">
+            <div className="mx-auto h-11 w-11 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] flex items-center justify-center">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h1 className="text-base font-semibold text-[#111827]">Connection issue</h1>
-            <p className="text-xs text-[#6B7280] leading-relaxed">{this.state.message}</p>
+            <h1 className="text-base font-semibold text-[#5A3E2B]">Connection issue</h1>
+            <p className="text-xs text-[#765B48] leading-relaxed">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="w-full min-h-[42px] rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-sm font-medium transition-colors"
+              className="w-full min-h-[42px] rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
             >
               Reload app
             </button>

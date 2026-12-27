@@ -200,13 +200,13 @@ export function DocumentDetailView({
   };
 
   return (
-    <div className="px-4 pt-3 pb-8 space-y-4">
+    <div className="px-4 md:px-0 pt-3 md:pt-0 pb-8 space-y-4">
       {/* Top back bar */}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 rounded-lg text-sm font-medium text-[#111827] hover:bg-[#F3F4F6] transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 rounded-lg text-sm font-medium text-[#5A3E2B] hover:bg-[#EBD8BB] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back</span>
@@ -223,7 +223,7 @@ export function DocumentDetailView({
               setIsEditing((prev) => !prev);
             }}
             aria-label={isEditing ? 'Cancel editing' : 'Edit document'}
-            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]"
+            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#5A3E2B] hover:bg-[#EBD8BB]"
           >
             {isEditing ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -235,22 +235,25 @@ export function DocumentDetailView({
             type="button"
             onClick={() => setShowDeleteConfirm(true)}
             aria-label={`Delete ${doc.name}`}
-            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center text-[#6B7280] hover:text-red-700 hover:bg-red-50"
+            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#8F5610] hover:bg-[#FBF1E3]"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
+      {/* Responsive 2-column desktop layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div className="lg:col-span-5 space-y-4">
       {/* Document Summary / Edit Form */}
       {isEditing ? (
         <form
           onSubmit={handleSaveEdit}
-          className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3.5"
+          className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3.5"
         >
-          <h2 className="text-sm font-semibold text-[#111827]">Edit Document Details</h2>
+          <h2 className="text-sm font-semibold text-[#5A3E2B]">Edit Document Details</h2>
           <div>
-            <label htmlFor="edit-name" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="edit-name" className="block text-xs font-medium text-[#5A3E2B] mb-1">
               Document Name
             </label>
             <input
@@ -258,18 +261,18 @@ export function DocumentDetailView({
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+              className="w-full h-11 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
             />
           </div>
           <div>
-            <label htmlFor="edit-cat" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="edit-cat" className="block text-xs font-medium text-[#5A3E2B] mb-1">
               Category
             </label>
             <select
               id="edit-cat"
               value={editCategory}
               onChange={(e) => setEditCategory(e.target.value as DocumentCategory)}
-              className="w-full h-11 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+              className="w-full h-11 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -279,7 +282,7 @@ export function DocumentDetailView({
             </select>
           </div>
           <div>
-            <label htmlFor="edit-date" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="edit-date" className="block text-xs font-medium text-[#5A3E2B] mb-1">
               Expiry Date
             </label>
             <input
@@ -287,11 +290,11 @@ export function DocumentDetailView({
               type="date"
               value={editExpiry}
               onChange={(e) => setEditExpiry(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm tabular-nums focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+              className="w-full h-11 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] tabular-nums focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
             />
           </div>
           <div>
-            <label htmlFor="edit-note" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="edit-note" className="block text-xs font-medium text-[#5A3E2B] mb-1">
               Issuer or Note (optional)
             </label>
             <input
@@ -299,55 +302,55 @@ export function DocumentDetailView({
               type="text"
               value={editNote}
               onChange={(e) => setEditNote(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+              className="w-full h-11 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
             />
           </div>
-          {editError && <p className="text-xs font-medium text-red-700">{editError}</p>}
+          {editError && <p className="text-xs font-medium text-[#8F5610]">{editError}</p>}
           <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="flex-1 min-h-[42px] rounded-xl border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
+              className="flex-1 min-h-[42px] rounded-xl border border-[#DFC7A4] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 min-h-[42px] rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-xs font-semibold text-white"
+              className="flex-1 min-h-[42px] rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-xs font-semibold text-[#FAF6EE]"
             >
               Save Changes
             </button>
           </div>
         </form>
       ) : (
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-4">
+        <div className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-4">
           <div className="flex items-start gap-3.5">
             <div
               className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 border ${
                 info.status === 'expired' || info.status === 'urgent'
-                  ? 'bg-red-50/70 border-red-100 text-red-700'
+                  ? 'bg-[#5A3E2B] border-[#D5851F]/60 text-[#FBF1E3]'
                   : info.status === 'soon'
-                    ? 'bg-amber-50/70 border-amber-100 text-amber-800'
-                    : 'bg-[#1B4D3E]/[0.06] border-[#1B4D3E]/10 text-[#1B4D3E]'
+                    ? 'bg-[#D5851F]/22 border-[#D5851F]/55 text-[#78460C]'
+                    : 'bg-[#FBF1E3] border-[#DFC7A4] text-[#8F5610]'
               }`}
             >
               <CategoryIcon category={doc.category} className="h-6 w-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-lg font-semibold text-[#111827] leading-tight">
+              <h1 className="text-lg font-semibold text-[#5A3E2B] leading-tight">
                 {doc.name}
               </h1>
-              <p className="text-xs text-[#6B7280] mt-1">
+              <p className="text-xs text-[#765B48] mt-1">
                 {doc.category}
                 {doc.issuerNote ? ` · ${doc.issuerNote}` : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E5E7EB]">
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#DFC7A4]">
             <div>
-              <p className="text-[11px] font-medium text-[#6B7280]">Valid until</p>
-              <p className="text-base font-semibold text-[#111827] tabular-nums mt-0.5">
+              <p className="text-[11px] font-medium text-[#765B48]">Valid until</p>
+              <p className="text-base font-semibold text-[#5A3E2B] tabular-nums mt-0.5">
                 {formatReadableDate(doc.expiryDate)}
               </p>
             </div>
@@ -361,9 +364,9 @@ export function DocumentDetailView({
               setRenewError('');
               setShowRenewModal(true);
             }}
-            className="w-full min-h-[46px] px-4 rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+            className="w-full min-h-[46px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
           >
-            <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+            <CalendarCheck2 className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
             <span>Mark as Renewed</span>
           </button>
         </div>
@@ -371,17 +374,17 @@ export function DocumentDetailView({
 
       {/* Stored Digital Preview */}
       {doc.thumbnailDataUrl && (
-        <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+        <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#111827]">Saved Scan</h2>
+            <h2 className="text-sm font-semibold text-[#5A3E2B]">Saved Scan</h2>
             <div className="flex items-center gap-1.5">
               {hasImagePreview && (
                 <button
                   type="button"
                   onClick={() => setShowZoom(true)}
-                  className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
+                  className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#DFC7A4] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
                 >
-                  <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ZoomIn className="h-3.5 w-3.5 text-[#8F5610]" aria-hidden="true" />
                   <span>Zoom</span>
                 </button>
               )}
@@ -393,9 +396,9 @@ export function DocumentDetailView({
                     doc.fileName || `${doc.name.toLowerCase().replace(/\s+/g, '-')}.${isPdf ? 'pdf' : 'jpg'}`
                   )
                 }
-                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
+                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#DFC7A4] text-xs font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 text-[#8F5610]" aria-hidden="true" />
                 <span>Download</span>
               </button>
             </div>
@@ -406,7 +409,7 @@ export function DocumentDetailView({
               type="button"
               onClick={() => setShowZoom(true)}
               aria-label="Open enlarged document scan"
-              className="w-full rounded-xl overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB]"
+              className="w-full rounded-xl overflow-hidden border border-[#DFC7A4] bg-[#F2E5D0]"
             >
               <img
                 src={doc.thumbnailDataUrl}
@@ -416,23 +419,25 @@ export function DocumentDetailView({
               />
             </button>
           ) : (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 flex items-center gap-3">
-              <FileText className="h-6 w-6 text-[#1B4D3E] shrink-0" aria-hidden="true" />
+            <div className="rounded-xl border border-[#DFC7A4] bg-[#F2E5D0] p-4 flex items-center gap-3">
+              <FileText className="h-6 w-6 text-[#8F5610] shrink-0" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-[#111827] truncate">
+                <p className="text-xs font-medium text-[#5A3E2B] truncate">
                   {doc.fileName || 'Document PDF'}
                 </p>
-                <p className="text-[11px] text-[#6B7280]">PDF attachment saved locally</p>
+                <p className="text-[11px] text-[#765B48]">PDF attachment saved locally</p>
               </div>
             </div>
           )}
         </section>
       )}
+        </div>
 
+        <div className="lg:col-span-7 space-y-4">
       {/* Reminder Toggles */}
-      <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5">
-        <h2 className="text-sm font-semibold text-[#111827]">Reminders</h2>
-        <div className="divide-y divide-[#F3F4F6]">
+      <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-2.5">
+        <h2 className="text-sm font-semibold text-[#5A3E2B]">Reminders</h2>
+        <div className="divide-y divide-[#F2E5D0]">
           {[
             { key: 'days30' as const, label: '30 days before expiry' },
             { key: 'days7' as const, label: '7 days before expiry' },
@@ -447,19 +452,19 @@ export function DocumentDetailView({
                 key={item.key}
                 className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-0.5"
               >
-                <span className="text-sm text-[#374151]">{item.label}</span>
+                <span className="text-sm text-[#5A3E2B]">{item.label}</span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={active}
                   aria-label={item.label}
                   onClick={() => handleToggleReminder(item.key)}
-                  className={`relative inline-flex items-center h-6 w-11 p-0.5 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]/40 ${
-                    active ? 'bg-[#1B4D3E]' : 'bg-[#D1D5DB]'
+                  className={`relative inline-flex items-center h-6 w-11 p-0.5 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F] ${
+                    active ? 'bg-[#D5851F]' : 'bg-[#D9CEC5]'
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transform transition-transform ${
+                    className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-[#FAF6EE] shadow-sm transform transition-transform ${
                       active ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -471,18 +476,18 @@ export function DocumentDetailView({
       </section>
 
       {/* Renewal Checklist */}
-      <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3.5">
+      <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#111827]">Renewal Checklist</h2>
-          <span className="text-xs font-medium text-[#6B7280] tabular-nums">
+          <h2 className="text-sm font-semibold text-[#5A3E2B]">Renewal Checklist</h2>
+          <span className="text-xs font-medium text-[#765B48] tabular-nums">
             {completedCount}/{totalCount} done
           </span>
         </div>
 
         {/* Minimal progress bar */}
-        <div className="h-1.5 w-full rounded-full bg-[#F3F4F6] overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-[#F2E5D0] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#1B4D3E] transition-all duration-200"
+            className="h-full rounded-full bg-[#D5851F] transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -493,20 +498,20 @@ export function DocumentDetailView({
               <button
                 type="button"
                 onClick={() => handleToggleChecklist(item.id)}
-                className="flex-1 flex items-start gap-2.5 text-left py-2 px-2 -mx-2 rounded-xl hover:bg-[#F9FAFB] transition-colors"
+                className="flex-1 flex items-start gap-2.5 text-left py-2 px-2 -mx-2 rounded-xl hover:bg-[#F2E5D0] transition-colors"
               >
                 <span
                   className={`mt-0.5 h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                     item.done
-                      ? 'bg-[#1B4D3E] border-[#1B4D3E] text-white'
-                      : 'bg-white border-[#D1D5DB]'
+                      ? 'bg-[#5A3E2B] border-[#5A3E2B] text-[#D5851F]'
+                      : 'bg-[#FAF6EE] border-[#DFC7A4]'
                   }`}
                 >
                   {item.done && <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
                 </span>
                 <span
                   className={`text-sm leading-snug ${
-                    item.done ? 'line-through text-[#9CA3AF]' : 'text-[#1F2937]'
+                    item.done ? 'line-through text-[#765B48]/70' : 'text-[#5A3E2B]'
                   }`}
                 >
                   {item.label}
@@ -517,7 +522,7 @@ export function DocumentDetailView({
                   type="button"
                   onClick={() => handleRemoveStep(item.id)}
                   aria-label={`Remove step ${item.label}`}
-                  className="mt-1.5 h-8 w-8 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-red-700 hover:bg-red-50 shrink-0"
+                  className="mt-1.5 h-8 w-8 rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#8F5610] hover:bg-[#FBF1E3] shrink-0"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -533,13 +538,13 @@ export function DocumentDetailView({
             onChange={(e) => setNewStepText(e.target.value)}
             placeholder="Add a custom renewal step..."
             aria-label="Add custom renewal step"
-            className="flex-1 h-10 px-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#1B4D3E]"
+            className="flex-1 h-10 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
           />
           <button
             type="submit"
             disabled={!newStepText.trim()}
             aria-label="Add step"
-            className="h-10 w-10 rounded-xl bg-[#1B4D3E] disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] text-white flex items-center justify-center shrink-0 transition-colors"
+            className="h-10 w-10 rounded-xl bg-[#5A3E2B] disabled:bg-[#DFC7A4] disabled:text-[#3D2818] text-[#FAF6EE] flex items-center justify-center shrink-0 transition-colors"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -547,8 +552,8 @@ export function DocumentDetailView({
       </section>
 
       {/* Official Indian Portals */}
-      <section className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5">
-        <h2 className="text-sm font-semibold text-[#111827]">Official Portals</h2>
+      <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-2.5">
+        <h2 className="text-sm font-semibold text-[#5A3E2B]">Official Portals</h2>
         <div className="space-y-2">
           {portals.map((portal) => (
             <a
@@ -556,17 +561,19 @@ export function DocumentDetailView({
               href={portal.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#E5E7EB] hover:border-[#1B4D3E]/40 hover:bg-[#F9FAFB] transition-colors"
+              className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#F2E5D0] transition-colors"
             >
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#111827]">{portal.label}</p>
-                <p className="text-xs text-[#6B7280] mt-0.5 truncate">{portal.description}</p>
+                <p className="text-sm font-medium text-[#5A3E2B]">{portal.label}</p>
+                <p className="text-xs text-[#765B48] mt-0.5 truncate">{portal.description}</p>
               </div>
-              <ExternalLink className="h-4 w-4 text-[#1B4D3E] shrink-0" aria-hidden="true" />
+              <ExternalLink className="h-4 w-4 text-[#D5851F] shrink-0" aria-hidden="true" />
             </a>
           ))}
         </div>
       </section>
+        </div>
+      </div>
 
       {/* Zoom Lightbox */}
       {showZoom && doc.thumbnailDataUrl && (
@@ -574,20 +581,20 @@ export function DocumentDetailView({
           role="dialog"
           aria-modal="true"
           aria-label="Document scan preview"
-          className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#3D2818]/90 flex flex-col items-center justify-center p-4"
         >
           <button
             type="button"
             onClick={() => setShowZoom(false)}
             aria-label="Close zoom preview"
-            className="absolute top-4 right-4 h-11 w-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center"
+            className="absolute top-4 right-4 h-11 w-11 rounded-full bg-[#FAF6EE]/15 hover:bg-[#FAF6EE]/25 text-[#FAF6EE] flex items-center justify-center"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
           <img
             src={doc.thumbnailDataUrl}
             alt={`${doc.name} zoomed preview`}
-            className="max-w-full max-h-[82dvh] rounded-xl object-contain bg-white"
+            className="max-w-full max-h-[82dvh] rounded-xl object-contain bg-[#FAF6EE]"
             referrerPolicy="no-referrer"
           />
           <button
@@ -598,7 +605,7 @@ export function DocumentDetailView({
                 doc.fileName || `${doc.name.toLowerCase().replace(/\s+/g, '-')}.jpg`
               )
             }
-            className="mt-4 inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-white text-[#111827] text-sm font-medium"
+            className="mt-4 inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#D5851F] text-[#3D2818] text-sm font-semibold"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Download Scan</span>
@@ -612,18 +619,18 @@ export function DocumentDetailView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="renew-modal-title"
-          className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#3D2818]/50 flex items-end sm:items-center justify-center p-4"
         >
           <form
             onSubmit={handleConfirmRenew}
-            className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4"
+            className="w-full max-w-md bg-[#FAF6EE] rounded-2xl border border-[#DFC7A4] p-5 space-y-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 id="renew-modal-title" className="text-base font-semibold text-[#111827]">
+                <h2 id="renew-modal-title" className="text-base font-semibold text-[#5A3E2B]">
                   Mark as Renewed
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-[#765B48] mt-0.5">
                   Updates the expiry date and resets your renewal checklist.
                 </p>
               </div>
@@ -631,7 +638,7 @@ export function DocumentDetailView({
                 type="button"
                 onClick={() => setShowRenewModal(false)}
                 aria-label="Close renew dialog"
-                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F3F4F6]"
+                className="h-9 w-9 rounded-lg flex items-center justify-center text-[#765B48] hover:bg-[#F2E5D0]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -650,11 +657,11 @@ export function DocumentDetailView({
               type="button"
               disabled={isRenewScanning}
               onClick={() => renewFileRef.current?.click()}
-              className="w-full min-h-[42px] px-3 rounded-xl border border-dashed border-[#D1D5DB] hover:border-[#1B4D3E]/50 text-xs font-medium text-[#1B4D3E] flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-dashed border-[#D5851F]/70 hover:border-[#5A3E2B] text-xs font-medium text-[#8F5610] flex items-center justify-center gap-2 transition-colors"
             >
               {isRenewScanning ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#D5851F]" aria-hidden="true" />
                   <span>Scanning renewed document...</span>
                 </>
               ) : (
@@ -668,7 +675,7 @@ export function DocumentDetailView({
             <div>
               <label
                 htmlFor="renew-expiry-date"
-                className="block text-xs font-medium text-[#374151] mb-1.5"
+                className="block text-xs font-medium text-[#5A3E2B] mb-1.5"
               >
                 New Expiry Date
               </label>
@@ -678,12 +685,12 @@ export function DocumentDetailView({
                 value={renewDate}
                 onChange={(e) => setRenewDate(e.target.value)}
                 required
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-sm text-[#111827] tabular-nums focus:outline-none focus:bg-white focus:border-[#1B4D3E] focus:ring-2 focus:ring-[#1B4D3E]/15"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] tabular-nums focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25"
               />
             </div>
 
             {renewError && (
-              <p role="alert" className="text-xs font-medium text-red-700">
+              <p role="alert" className="text-xs font-medium text-[#8F5610]">
                 {renewError}
               </p>
             )}
@@ -692,14 +699,14 @@ export function DocumentDetailView({
               <button
                 type="button"
                 onClick={() => setShowRenewModal(false)}
-                className="flex-1 min-h-[44px] rounded-xl border border-[#E5E7EB] text-sm font-medium text-[#374151] hover:bg-[#F9FAFB]"
+                className="flex-1 min-h-[44px] rounded-xl border border-[#DFC7A4] text-sm font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!renewDate || isRenewScanning}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#1B4D3E] hover:bg-[#143B2F] disabled:bg-[#D1D5DB] disabled:text-[#6B7280] text-sm font-semibold text-white transition-colors"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#5A3E2B] hover:bg-[#473021] disabled:bg-[#DFC7A4] disabled:text-[#3D2818] text-sm font-semibold text-[#FAF6EE] transition-colors"
               >
                 Update Expiry
               </button>
@@ -714,14 +721,14 @@ export function DocumentDetailView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-modal-title"
-          className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#3D2818]/50 flex items-end sm:items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+          <div className="w-full max-w-md bg-[#FAF6EE] rounded-2xl border border-[#E9C18A] p-5 space-y-4">
             <div>
-              <h2 id="delete-modal-title" className="text-base font-semibold text-[#111827]">
+              <h2 id="delete-modal-title" className="text-base font-semibold text-[#5A3E2B]">
                 Delete document?
               </h2>
-              <p className="text-sm text-[#6B7280] mt-1">
+              <p className="text-sm text-[#765B48] mt-1">
                 "{doc.name}" and its saved checklist will be removed from this device.
               </p>
             </div>
@@ -729,7 +736,7 @@ export function DocumentDetailView({
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 min-h-[44px] rounded-xl border border-[#E5E7EB] text-sm font-medium text-[#374151] hover:bg-[#F9FAFB]"
+                className="flex-1 min-h-[44px] rounded-xl border border-[#DFC7A4] text-sm font-medium text-[#5A3E2B] hover:bg-[#F2E5D0]"
               >
                 Cancel
               </button>
@@ -739,7 +746,7 @@ export function DocumentDetailView({
                   setShowDeleteConfirm(false);
                   onDelete(doc.id);
                 }}
-                className="flex-1 min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white transition-colors"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#D5851F] hover:bg-[#8F5610] hover:text-[#FAF6EE] text-sm font-semibold text-[#3D2818] transition-colors"
               >
                 Delete
               </button>
