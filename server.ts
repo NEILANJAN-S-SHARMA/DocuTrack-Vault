@@ -205,7 +205,7 @@ Extract:
    - University/school ID, student pass, exam admit card, scholarship -> "Academic"
 3. expiryDate: Look carefully for "Valid Thru", "Valid Upto", "Valid Until", "Date of Expiry", "Expiry", "DOE", "NT Validity", "Policy End Date", "Renewal Date", or "Valid till". Format strictly as "YYYY-MM-DD".
    - IMPORTANT: Never guess or fabricate a date! If the card has no expiry date (like Aadhaar or PAN), or the image is blurry, heavily glared, cropped, dark, rotated unreadably, or unrelated to documents, return "" (empty string).
-   - If only MM/YY or MM/YYYY is visible (e.g. "08/28"), use the last calendar day of that month.
+   - If only MM/YY or MM/YYYY is visible (e.g. "08/28"), interpret 2-digit years as 20YY and use the last calendar day of that month (e.g. "2028-08-31").
 4. confidence:
    - "high": expiry date is clearly visible and unambiguous.
    - "medium": expiry date is readable but slightly faded/small, or category/name needed slight inference.
@@ -226,7 +226,7 @@ Extract:
           };
 
       const interaction = await ai.interactions.create({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         store: false,
         system_instruction:
           'You are a precise document OCR extractor for Indian identity cards, transit passes, insurance policies, and academic IDs. Return strictly valid JSON matching the schema. Never invent an expiry date when it cannot be read reliably.',

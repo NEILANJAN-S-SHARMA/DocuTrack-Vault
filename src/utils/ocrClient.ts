@@ -20,11 +20,18 @@ export async function analyzeDocumentWithGemini(params: {
     }),
   });
 
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `Scanning service returned an unexpected response (HTTP ${response.status}). Make sure /api/ocr is deployed and GEMINI_API_KEY is configured, or enter details manually.`
+    );
+  }
+
   let payload: Record<string, unknown> = {};
   try {
     payload = (await response.json()) as Record<string, unknown>;
   } catch {
-    throw new Error('Received an unreadable response from the scanning service.');
+    throw new Error('Could not read the scanning service response. Please try manual entry.');
   }
 
   if (!response.ok) {
