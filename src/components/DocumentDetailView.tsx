@@ -11,10 +11,11 @@ import {
   PenLine,
   Plus,
   Trash2,
+  User,
   X,
   ZoomIn,
 } from 'lucide-react';
-import type { DocumentCategory, VaultDocument } from '../types';
+import { OWNER_PRESETS, type DocumentCategory, type VaultDocument } from '../types';
 import { formatReadableDate, getExpiryInfo, parseIsoDate } from '../utils/dates';
 import { prepareFileForVault, triggerFileDownload, validateUploadFile } from '../utils/imageUtils';
 import { analyzeDocumentWithGemini } from '../utils/ocrClient';
@@ -42,6 +43,7 @@ export function DocumentDetailView({
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(doc.name);
   const [editCategory, setEditCategory] = useState<DocumentCategory>(doc.category);
+  const [editOwner, setEditOwner] = useState(doc.owner ?? '');
   const [editExpiry, setEditExpiry] = useState(doc.expiryDate);
   const [editNote, setEditNote] = useState(doc.issuerNote ?? '');
   const [editError, setEditError] = useState('');
@@ -128,8 +130,11 @@ export function DocumentDetailView({
       ...doc,
       name: editName.trim(),
       category: editCategory,
+      owner: editOwner.trim().slice(0, 40) || undefined,
       expiryDate: editExpiry,
       issuerNote: editNote.trim() || undefined,
+      isUnverifiedDraft: false,
+      verifiedByUser: true,
     });
     setIsEditing(false);
   };
@@ -191,6 +196,7 @@ export function DocumentDetailView({
       ocrConfidence: undefined,
       ocrReason: undefined,
       verifiedByUser: true,
+      isUnverifiedDraft: false,
     });
     setShowRenewModal(false);
     setRenewDate('');
@@ -217,6 +223,7 @@ export function DocumentDetailView({
             onClick={() => {
               setEditName(doc.name);
               setEditCategory(doc.category);
+              setEditOwner(doc.owner ?? '');
               setEditExpiry(doc.expiryDate);
               setEditNote(doc.issuerNote ?? '');
               setEditError('');
@@ -282,6 +289,39 @@ export function DocumentDetailView({
             </select>
           </div>
           <div>
+            <label htmlFor="edit-owner" className="block text-xs font-medium text-[#5A3E2B] mb-1">
+              Owner (optional)
+            </label>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {OWNER_PRESETS.map((preset) => {
+                const selected = editOwner.trim().toLowerCase() === preset.toLowerCase();
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setEditOwner(selected ? '' : preset)}
+                    className={`min-h-[28px] px-2.5 rounded-md text-xs font-medium border transition-colors ${
+                      selected
+                        ? 'bg-[#5A3E2B] text-[#FAF6EE] border-[#5A3E2B]'
+                        : 'bg-[#F2E5D0]/70 text-[#5A3E2B] border-[#DFC7A4] hover:border-[#D5851F]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              id="edit-owner"
+              type="text"
+              maxLength={40}
+              value={editOwner}
+              onChange={(e) => setEditOwner(e.target.value)}
+              placeholder="e.g., Self, Dad, Mom"
+              className="w-full h-10 px-3 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F]"
+            />
+          </div>
+          <div>
             <label htmlFor="edit-date" className="block text-xs font-medium text-[#5A3E2B] mb-1">
               Expiry Date
             </label>
@@ -328,10 +368,10 @@ export function DocumentDetailView({
             <div
               className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 border ${
                 info.status === 'expired' || info.status === 'urgent'
-                  ? 'bg-[#5A3E2B] border-[#D5851F]/60 text-[#FBF1E3]'
+                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
                   : info.status === 'soon'
-                    ? 'bg-[#D5851F]/22 border-[#D5851F]/55 text-[#78460C]'
-                    : 'bg-[#FBF1E3] border-[#DFC7A4] text-[#8F5610]'
+                    ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                    : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
               }`}
             >
               <CategoryIcon category={doc.category} className="h-6 w-6" />
@@ -340,9 +380,15 @@ export function DocumentDetailView({
               <h1 className="text-lg font-semibold text-[#5A3E2B] leading-tight">
                 {doc.name}
               </h1>
-              <p className="text-xs text-[#765B48] mt-1">
-                {doc.category}
-                {doc.issuerNote ? ` · ${doc.issuerNote}` : ''}
+              <p className="text-xs text-[#765B48] mt-1 flex items-center gap-1.5 flex-wrap">
+                <span>{doc.category}</span>
+                {doc.owner?.trim() && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#DFC7A4] bg-[#F2E5D0]/85 px-1.5 py-0.5 text-[11px] font-medium text-[#5A3E2B] leading-4">
+                    <User className="h-3 w-3 text-[#8F5610] shrink-0" aria-hidden="true" />
+                    <span>{doc.owner.trim()}</span>
+                  </span>
+                )}
+                {doc.issuerNote ? <span>· {doc.issuerNote}</span> : null}
               </p>
             </div>
           </div>

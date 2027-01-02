@@ -62,7 +62,7 @@ export function VaultDashboard({
 
     const filtered = documents.filter((doc) => {
       if (query) {
-        const haystack = `${doc.name} ${doc.category} ${doc.issuerNote ?? ''}`.toLowerCase();
+        const haystack = `${doc.name} ${doc.category} ${doc.owner ?? ''} ${doc.issuerNote ?? ''}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
 
@@ -113,23 +113,25 @@ export function VaultDashboard({
       <div className="hidden md:grid grid-cols-4 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl divide-x divide-[#DFC7A4]">
         <div className="px-5 py-4">
           <p className="text-xs font-medium text-[#765B48]">Total Documents</p>
-          <p className="mt-1 text-2xl font-semibold text-[#5A3E2B] tabular-nums">{summaryCounts.total}</p>
+          <p className="mt-1 text-2xl font-semibold text-[#5A3E2B] tabular-nums">
+            {summaryCounts.total}
+          </p>
         </div>
         <div className="px-5 py-4">
           <p className="text-xs font-medium text-[#765B48]">Expired / Urgent</p>
-          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.urgent > 0 ? 'text-[#5A3E2B]' : 'text-[#5A3E2B]/70'}`}>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.urgent > 0 ? 'text-[#B91C1C]' : 'text-[#5A3E2B]/70'}`}>
             {summaryCounts.urgent}
           </p>
         </div>
         <div className="px-5 py-4">
           <p className="text-xs font-medium text-[#765B48]">Due in 30 Days</p>
-          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.soon > 0 ? 'text-[#D5851F]' : 'text-[#5A3E2B]/70'}`}>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${summaryCounts.soon > 0 ? 'text-[#B45309]' : 'text-[#5A3E2B]/70'}`}>
             {summaryCounts.soon}
           </p>
         </div>
         <div className="px-5 py-4">
           <p className="text-xs font-medium text-[#765B48]">Valid</p>
-          <p className="mt-1 text-2xl font-semibold text-[#8F5610] tabular-nums">{summaryCounts.valid}</p>
+          <p className="mt-1 text-2xl font-semibold text-[#047857] tabular-nums">{summaryCounts.valid}</p>
         </div>
       </div>
 

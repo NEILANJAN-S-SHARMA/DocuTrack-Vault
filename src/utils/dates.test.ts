@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import {
   addDaysIso,
   canSaveScannedForm,
+  canSaveUnverifiedDraft,
   getActiveAlertTrigger,
   getDaysRemaining,
+  getDocumentAlertTrigger,
+  getDocumentExpiryInfo,
   getExpiryInfo,
   getExpiryStatus,
+  isUnverifiedDraft,
   parseIsoDate,
   sortByNearestExpiry,
   toLocalIsoDate,
@@ -140,5 +144,67 @@ test('canSaveScannedForm blocks unverified low-confidence saves and invalid date
   assert.equal(
     canSaveScannedForm({ name: 'Metro Card', expiryDate: '2027-01-10', requiresVerification: true, userConfirmed: true }).valid,
     true
+  );
+});
+
+test('unverified draft helpers treat missing-date drafts safely across status, alerts, and validation', () => {
+  const draftDoc: VaultDocument = {
+    id: 'draft-1',
+    name: 'Blurry Insurance Card',
+    category: 'Insurance',
+    owner: 'Dad',
+    expiryDate: '',
+    reminders: { days30: true, days7: true, days1: true, backup7Day: true },
+    checklist: [],
+    createdAt: '',
+    isUnverifiedDraft: true,
+  };
+
+  assert.equal(isUnverifiedDraft(draftDoc), true);
+  assert.equal(isUnverifiedDraft({ ...draftDoc, expiryDate: '2027-06-01' }), false);
+
+  const info = getDocumentExpiryInfo(draftDoc, fixedNow);
+  assert.equal(info.status, 'draft');
+  assert.equal(info.label, 'Unverified Draft');
+  assert.equal(info.needsAttention, true);
+
+  assert.equal(getDocumentAlertTrigger(draftDoc, fixedNow).active, true);
+  assert.equal(
+    getDocumentAlertTrigger(
+      { ...draftDoc, reminders: { ...draftDoc.reminders, backup7Day: false } },
+      fixedNow
+    ).active,
+    false
+  );
+
+  assert.equal(
+    canSaveUnverifiedDraft({ name: 'Blurry Card', needsVerification: true, backup7Day: true }).valid,
+    true
+  );
+  assert.equal(
+    canSaveUnverifiedDraft({ name: 'Blurry Card', needsVerification: true, backup7Day: false }).valid,
+    false
+  );
+  assert.equal(
+    canSaveUnverifiedDraft({ name: '   ', needsVerification: true, backup7Day: true }).valid,
+    false
+  );
+  assert.equal(
+    canSaveUnverifiedDraft({ name: 'Clear Card', needsVerification: false, backup7Day: false }).valid,
+    true
+  );
+
+  const sorted = sortByNearestExpiry(
+    [
+      { ...draftDoc, id: 'valid', name: 'Valid', expiryDate: '2027-08-31', isUnverifiedDraft: false },
+      draftDoc,
+      { ...draftDoc, id: 'urgent', name: 'Urgent', expiryDate: '2026-12-30', isUnverifiedDraft: false },
+      { ...draftDoc, id: 'soon', name: 'Soon', expiryDate: '2027-01-15', isUnverifiedDraft: false },
+    ],
+    fixedNow
+  );
+  assert.deepEqual(
+    sorted.map((d) => d.id),
+    ['urgent', 'draft-1', 'soon', 'valid']
   );
 });

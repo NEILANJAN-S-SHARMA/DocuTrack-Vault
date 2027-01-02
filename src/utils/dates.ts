@@ -109,10 +109,35 @@ export function formatReadableDate(isoDate: string): string {
   });
 }
 
+export function isUnverifiedDraft(
+  doc: Pick<VaultDocument, 'expiryDate' | 'isUnverifiedDraft'>
+): boolean {
+  return Boolean(doc.isUnverifiedDraft && !parseIsoDate(doc.expiryDate));
+}
+
+export function getDocumentExpiryInfo(
+  doc: Pick<VaultDocument, 'expiryDate' | 'isUnverifiedDraft'>,
+  now: Date = new Date()
+): ExpiryInfo {
+  if (isUnverifiedDraft(doc)) {
+    return {
+      daysRemaining: 0,
+      status: 'draft',
+      label: 'Unverified Draft',
+      shortLabel: 'Draft',
+      needsAttention: true,
+    };
+  }
+  return getExpiryInfo(doc.expiryDate, now);
+}
+
 export function sortByNearestExpiry(docs: VaultDocument[], now: Date = new Date()): VaultDocument[] {
+  const getSortKey = (doc: VaultDocument): number =>
+    isUnverifiedDraft(doc) ? 7.5 : getDaysRemaining(doc.expiryDate, now);
+
   return [...docs].sort((a, b) => {
-    const da = getDaysRemaining(a.expiryDate, now);
-    const db = getDaysRemaining(b.expiryDate, now);
+    const da = getSortKey(a);
+    const db = getSortKey(b);
     if (da !== db) return da - db;
     return a.name.localeCompare(b.name);
   });
@@ -170,6 +195,27 @@ export function getActiveAlertTrigger(
   };
 }
 
+export function getDocumentAlertTrigger(
+  doc: Pick<VaultDocument, 'expiryDate' | 'isUnverifiedDraft' | 'reminders'>,
+  now: Date = new Date()
+): { active: boolean; reason: string; urgency: ExpiryStatus } {
+  if (isUnverifiedDraft(doc)) {
+    if (doc.reminders.backup7Day) {
+      return {
+        active: true,
+        reason: '7-day backup alert — add expiry date to verify',
+        urgency: 'draft',
+      };
+    }
+    return {
+      active: false,
+      reason: '',
+      urgency: 'draft',
+    };
+  }
+  return getActiveAlertTrigger(doc.reminders, getDaysRemaining(doc.expiryDate, now));
+}
+
 export function canSaveScannedForm(params: {
   name: string;
   expiryDate: string;
@@ -186,6 +232,26 @@ export function canSaveScannedForm(params: {
     return {
       valid: false,
       error: 'Please confirm that you verified the document details before saving.',
+    };
+  }
+  return { valid: true };
+}
+
+export function canSaveUnverifiedDraft(params: {
+  name: string;
+  needsVerification?: boolean;
+  backup7Day: boolean;
+}): { valid: boolean; error?: string } {
+  if (params.needsVerification && !params.backup7Day) {
+    return {
+      valid: false,
+      error: 'Enable the 7-day backup alert to save as an unverified draft.',
+    };
+  }
+  if (!params.name.trim()) {
+    return {
+      valid: false,
+      error: 'Please enter a document name before saving this draft.',
     };
   }
   return { valid: true };

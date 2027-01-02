@@ -109,7 +109,7 @@ export function AlertsView({
         <div className="space-y-4">
           {urgentEntries.length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold text-[#5A3E2B] px-0.5">
+              <h3 className="text-xs font-semibold text-[#991B1B] px-0.5">
                 Expired & Urgent ({urgentEntries.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
@@ -118,7 +118,7 @@ export function AlertsView({
                     key={doc.id}
                     type="button"
                     onClick={() => onSelectDocument(doc.id)}
-                    className="w-full text-left bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#5A3E2B] rounded-2xl p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                    className="w-full text-left bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#B91C1C] rounded-2xl p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -127,6 +127,7 @@ export function AlertsView({
                         </p>
                         <p className="text-xs text-[#765B48] mt-0.5">
                           {trigger.reason} · {formatReadableDate(doc.expiryDate)}
+                          {doc.owner?.trim() ? ` · ${doc.owner.trim()}` : ''}
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 text-[#DFC7A4] shrink-0 mt-1" aria-hidden="true" />
@@ -142,7 +143,7 @@ export function AlertsView({
 
           {upcomingEntries.length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold text-[#8F5610] px-0.5">
+              <h3 className="text-xs font-semibold text-[#B45309] px-0.5">
                 Upcoming within 30 Days ({upcomingEntries.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
@@ -151,7 +152,7 @@ export function AlertsView({
                     key={doc.id}
                     type="button"
                     onClick={() => onSelectDocument(doc.id)}
-                    className="w-full text-left bg-[#FAF6EE] border border-[#E9C18A] hover:border-[#D5851F] rounded-2xl p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                    className="w-full text-left bg-[#FAF6EE] border border-[#E9C18A] hover:border-[#D97706] rounded-2xl p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -160,6 +161,7 @@ export function AlertsView({
                         </p>
                         <p className="text-xs text-[#765B48] mt-0.5">
                           {trigger.reason} · {formatReadableDate(doc.expiryDate)}
+                          {doc.owner?.trim() ? ` · ${doc.owner.trim()}` : ''}
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 text-[#D5851F] shrink-0 mt-1" aria-hidden="true" />

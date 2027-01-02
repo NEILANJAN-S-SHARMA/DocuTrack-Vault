@@ -111,16 +111,15 @@ export function DesktopSidebar({
 
       {/* Utility Actions & Account Summary */}
       <div className="p-3.5 border-t border-[#D5851F]/22 space-y-1 shrink-0">
-        {securityEnabled && (
-          <button
-            type="button"
-            onClick={onLockNow}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-[#F2E5D0]/82 hover:bg-[#473021] hover:text-[#FAF6EE] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
-          >
-            <Lock className="h-4 w-4 shrink-0 text-[#D5851F]" aria-hidden="true" />
-            <span>Lock Vault</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onLockNow}
+          title={securityEnabled ? 'Lock vault with your PIN' : 'Set up a 4-digit PIN to lock your vault'}
+          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-[#F2E5D0]/82 hover:bg-[#473021] hover:text-[#FAF6EE] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+        >
+          <Lock className="h-4 w-4 shrink-0 text-[#D5851F]" aria-hidden="true" />
+          <span>Lock Vault (PIN)</span>
+        </button>
 
         <button
           type="button"

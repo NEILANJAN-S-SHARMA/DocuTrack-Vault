@@ -1,4 +1,4 @@
-import { ChevronRight, FileText } from 'lucide-react';
+import { ChevronRight, FileText, User } from 'lucide-react';
 import type { VaultDocument } from '../types';
 import { formatReadableDate, getExpiryInfo } from '../utils/dates';
 import { CategoryIcon } from './CategoryIcon';
@@ -36,10 +36,10 @@ export function DocumentCard({ doc, onSelect }: DocumentCardProps) {
           <div
             className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 border ${
               info.status === 'expired' || info.status === 'urgent'
-                ? 'bg-[#5A3E2B] border-[#D5851F]/60 text-[#FBF1E3]'
+                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
                 : info.status === 'soon'
-                  ? 'bg-[#D5851F]/22 border-[#D5851F]/55 text-[#78460C]'
-                  : 'bg-[#FBF1E3] border-[#DFC7A4] text-[#8F5610]'
+                  ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                  : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
             }`}
           >
             {isPdf ? (
@@ -73,8 +73,19 @@ export function DocumentCard({ doc, onSelect }: DocumentCardProps) {
             )}
           </p>
 
-          <div className="mt-2.5 flex items-center justify-between gap-2">
-            <StatusBadge status={info.status} label={info.label} compact />
+          <div className="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+              <StatusBadge status={info.status} label={info.label} compact />
+              {doc.owner?.trim() && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DFC7A4] bg-[#F2E5D0]/85 px-1.5 py-0.5 text-[11px] font-medium text-[#5A3E2B] leading-4 max-w-[110px] truncate"
+                  title={`Owner: ${doc.owner.trim()}`}
+                >
+                  <User className="h-3 w-3 text-[#8F5610] shrink-0" aria-hidden="true" />
+                  <span className="truncate">{doc.owner.trim()}</span>
+                </span>
+              )}
+            </div>
             {totalSteps > 0 && completedSteps > 0 && (
               <span className="text-[11px] font-medium text-[#765B48] tabular-nums">
                 {completedSteps}/{totalSteps} steps

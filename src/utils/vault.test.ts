@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getDefaultChecklist, getOfficialPortals, resetChecklistItems } from './renewals';
-import { buildStarterDocuments } from './storage';
+import { buildStarterDocuments, splitDraftDocuments } from './storage';
 import { getExpiryInfo } from './dates';
 
 test('getDefaultChecklist returns context-aware Indian steps', () => {
@@ -55,4 +55,21 @@ test('buildStarterDocuments seeds 3 realistic Indian items with distinct live st
     assert.equal('folderSpot' in doc, false);
     assert.equal(doc.isStarter, true);
   }
+});
+
+test('splitDraftDocuments isolates missing-date drafts from Vault documents', () => {
+  const base = new Date(2026, 11, 26);
+  const starters = buildStarterDocuments(base);
+  const draft = {
+    ...starters[0],
+    id: 'draft-blurry-1',
+    name: 'Blurry Card',
+    expiryDate: '',
+    isUnverifiedDraft: true,
+  };
+  const { vaultDocs, draftDocs } = splitDraftDocuments([...starters, draft]);
+  assert.equal(vaultDocs.length, 3);
+  assert.equal(draftDocs.length, 1);
+  assert.equal(draftDocs[0].id, 'draft-blurry-1');
+  assert.equal(vaultDocs.some((d) => d.id === 'draft-blurry-1'), false);
 });

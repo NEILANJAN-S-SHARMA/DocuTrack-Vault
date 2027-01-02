@@ -2,9 +2,11 @@ export type DocumentCategory = 'Cards' | 'Official IDs' | 'Insurance' | 'Academi
 
 export type FilterCategory = 'All' | 'Expiring Soon' | DocumentCategory;
 
-export type ExpiryStatus = 'expired' | 'urgent' | 'soon' | 'valid';
+export type ExpiryStatus = 'expired' | 'urgent' | 'soon' | 'valid' | 'draft';
 
 export type OcrConfidence = 'high' | 'medium' | 'low';
+
+export const OWNER_PRESETS = ['Self', 'Dad', 'Mom', 'Spouse'] as const;
 
 export interface ReminderSettings {
   days30: boolean;
@@ -24,7 +26,8 @@ export interface VaultDocument {
   id: string;
   name: string;
   category: DocumentCategory;
-  expiryDate: string; // YYYY-MM-DD
+  owner?: string;
+  expiryDate: string; // YYYY-MM-DD (empty when saved as unverified draft)
   issuerNote?: string;
   thumbnailDataUrl?: string;
   fileMimeType?: string;
@@ -37,6 +40,7 @@ export interface VaultDocument {
   ocrConfidence?: OcrConfidence;
   ocrReason?: string;
   verifiedByUser?: boolean;
+  isUnverifiedDraft?: boolean;
 }
 
 export interface OcrApiResponse {

@@ -148,7 +148,8 @@ export function parseBackupJson(rawText: string): {
     const obj = entry as Record<string, unknown>;
     const name = typeof obj.name === 'string' ? obj.name.trim() : '';
     const expiryDate = typeof obj.expiryDate === 'string' ? obj.expiryDate.trim() : '';
-    if (!name || !parseIsoDate(expiryDate)) {
+    const isDraft = obj.isUnverifiedDraft === true;
+    if (!name || (!isDraft && !parseIsoDate(expiryDate)) || (expiryDate && !parseIsoDate(expiryDate))) {
       return {
         ok: false,
         error: `Document entry #${i + 1} is missing a valid name or YYYY-MM-DD expiry date.`,
@@ -176,6 +177,12 @@ export function parseBackupJson(rawText: string): {
           : new Date().toISOString(),
     };
 
+    if (typeof obj.owner === 'string' && obj.owner.trim()) {
+      doc.owner = obj.owner.trim().slice(0, 40);
+    }
+    if (isDraft && !parseIsoDate(expiryDate)) {
+      doc.isUnverifiedDraft = true;
+    }
     if (typeof obj.issuerNote === 'string' && obj.issuerNote.trim()) {
       doc.issuerNote = obj.issuerNote.trim().slice(0, 160);
     }

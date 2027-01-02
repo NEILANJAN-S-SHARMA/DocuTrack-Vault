@@ -53,6 +53,7 @@ interface SettingsModalProps {
   accountName?: string | null;
   authProvider?: 'password' | 'google' | null;
   onSignOut: () => Promise<void>;
+  initialPinAction?: PinAction;
 }
 
 type PinAction = 'none' | 'setup' | 'change' | 'disable';
@@ -77,13 +78,15 @@ export function SettingsModal({
   accountName,
   authProvider,
   onSignOut,
+  initialPinAction = 'none',
 }: SettingsModalProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
+  const securitySectionRef = useRef<HTMLElement>(null);
 
   const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   // Security PIN flow state
-  const [pinAction, setPinAction] = useState<PinAction>('none');
+  const [pinAction, setPinAction] = useState<PinAction>(initialPinAction);
   const [currentPinInput, setCurrentPinInput] = useState('');
   const [newPinInput, setNewPinInput] = useState('');
   const [confirmPinInput, setConfirmPinInput] = useState('');
@@ -105,11 +108,16 @@ export function SettingsModal({
     });
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    if (initialPinAction === 'setup') {
+      window.setTimeout(() => {
+        securitySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
     return () => {
       active = false;
       document.body.style.overflow = prevOverflow;
     };
-  }, []);
+  }, [initialPinAction]);
 
   const resetPinForm = () => {
     setPinAction('none');
@@ -291,7 +299,7 @@ export function SettingsModal({
           )}
 
           {/* Security Lock Section */}
-          <section className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
+          <section ref={securitySectionRef} className="bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-4 space-y-3">
             <div className="flex items-start gap-3">
               <div className="h-9 w-9 rounded-xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] flex items-center justify-center shrink-0">
                 <Lock className="h-4 w-4" aria-hidden="true" />

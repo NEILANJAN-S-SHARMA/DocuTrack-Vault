@@ -6,17 +6,29 @@ import {
   FileText,
   Loader2,
   PenLine,
+  Trash2,
   Upload,
+  User,
   X,
 } from 'lucide-react';
-import type { DocumentCategory, OcrConfidence, VaultDocument } from '../types';
-import { canSaveScannedForm, toLocalIsoDate } from '../utils/dates';
+import { OWNER_PRESETS, type DocumentCategory, type OcrConfidence, type VaultDocument } from '../types';
+import {
+  canSaveScannedForm,
+  canSaveUnverifiedDraft,
+  toLocalIsoDate,
+} from '../utils/dates';
 import { prepareFileForVault, validateUploadFile } from '../utils/imageUtils';
 import { analyzeDocumentWithGemini } from '../utils/ocrClient';
 import { getDefaultChecklist } from '../utils/renewals';
+import { CategoryIcon } from './CategoryIcon';
+import { StatusBadge } from './StatusBadge';
 
 interface ScanAddViewProps {
+  drafts: VaultDocument[];
   onSaveDocument: (doc: VaultDocument) => void;
+  onSaveDraft: (draft: VaultDocument) => void;
+  onDeleteDraft: (id: string) => void;
+  onCompleteDraft: (doc: VaultDocument, draftId: string) => void;
   onCancel: () => void;
 }
 
@@ -24,12 +36,21 @@ const CATEGORIES: DocumentCategory[] = ['Cards', 'Official IDs', 'Insurance', 'A
 
 type Mode = 'choose' | 'manual';
 
-export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
+export function ScanAddView({
+  drafts,
+  onSaveDocument,
+  onSaveDraft,
+  onDeleteDraft,
+  onCompleteDraft,
+  onCancel,
+}: ScanAddViewProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<Mode>('choose');
+  const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
 
   // Uploaded file preview state (preserved even if OCR fails!)
@@ -40,6 +61,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
   // Form fields
   const [name, setName] = useState('');
   const [category, setCategory] = useState<DocumentCategory>('Official IDs');
+  const [owner, setOwner] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [issuerNote, setIssuerNote] = useState('');
   const [days30, setDays30] = useState(true);
@@ -66,6 +88,55 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
     setUploadError('');
     if (cameraInputRef.current) cameraInputRef.current.value = '';
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const resetForm = () => {
+    setEditingDraftId(null);
+    setThumbnailDataUrl('');
+    setFileMimeType('');
+    setFileName('');
+    setName('');
+    setCategory('Official IDs');
+    setOwner('');
+    setExpiryDate('');
+    setIssuerNote('');
+    setDays30(true);
+    setDays7(true);
+    setDays1(true);
+    setBackup7Day(false);
+    setOcrConfidence(undefined);
+    setOcrReason('');
+    setNeedsVerification(false);
+    setUserConfirmed(false);
+    setUploadError('');
+    setFormError('');
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const openDraftForCompletion = (draft: VaultDocument) => {
+    setEditingDraftId(draft.id);
+    setThumbnailDataUrl(draft.thumbnailDataUrl ?? '');
+    setFileMimeType(draft.fileMimeType ?? '');
+    setFileName(draft.fileName ?? '');
+    setName(draft.name);
+    setCategory(draft.category);
+    setOwner(draft.owner ?? '');
+    setExpiryDate(draft.expiryDate ?? '');
+    setIssuerNote(draft.issuerNote ?? '');
+    setDays30(draft.reminders.days30);
+    setDays7(draft.reminders.days7);
+    setDays1(draft.reminders.days1);
+    setBackup7Day(draft.reminders.backup7Day);
+    setOcrConfidence(draft.ocrConfidence);
+    setOcrReason(draft.ocrReason ?? '');
+    const requiresVerify = draft.ocrConfidence === 'low' || !draft.expiryDate;
+    setNeedsVerification(requiresVerify);
+    setUserConfirmed(false);
+    setUploadError('');
+    setFormError('');
+    setMode('manual');
+    window.setTimeout(() => dateInputRef.current?.focus(), 100);
   };
 
   const handleFileSelected = async (file: File | undefined) => {
@@ -156,6 +227,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
       id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: trimmedName,
       category,
+      owner: owner.trim().slice(0, 40) || undefined,
       expiryDate,
       issuerNote: issuerNote.trim() || undefined,
       thumbnailDataUrl: thumbnailDataUrl || undefined,
@@ -172,10 +244,63 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
       ocrConfidence,
       ocrReason: ocrReason || undefined,
       verifiedByUser: needsVerification ? userConfirmed : undefined,
+      isUnverifiedDraft: false,
     };
+
+    if (editingDraftId) {
+      onCompleteDraft(doc, editingDraftId);
+      resetForm();
+      setMode('choose');
+      return;
+    }
 
     onSaveDocument(doc);
   };
+
+  const handleSaveAsDraft = () => {
+    setFormError('');
+    const draftName = name.trim() || fileName.replace(/\.[^.]+$/, '').trim();
+    const check = canSaveUnverifiedDraft({
+      name: draftName,
+      needsVerification,
+      backup7Day,
+    });
+    if (!check.valid) {
+      setFormError(check.error ?? 'Could not save draft.');
+      if (!draftName) nameInputRef.current?.focus();
+      return;
+    }
+
+    const draft: VaultDocument = {
+      id: editingDraftId ?? `draft-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: draftName.slice(0, 120),
+      category,
+      owner: owner.trim().slice(0, 40) || undefined,
+      expiryDate: '',
+      issuerNote: issuerNote.trim() || undefined,
+      thumbnailDataUrl: thumbnailDataUrl || undefined,
+      fileMimeType: fileMimeType || undefined,
+      fileName: fileName || undefined,
+      reminders: {
+        days30,
+        days7,
+        days1,
+        backup7Day: true,
+      },
+      checklist: getDefaultChecklist(draftName, category),
+      createdAt: new Date().toISOString(),
+      ocrConfidence,
+      ocrReason: ocrReason || undefined,
+      verifiedByUser: false,
+      isUnverifiedDraft: true,
+    };
+
+    onSaveDraft(draft);
+    resetForm();
+    setMode('choose');
+  };
+
+  const canDraftSave = !isScanning && (!needsVerification || backup7Day);
 
   const isSaveDisabled =
     isScanning ||
@@ -200,10 +325,17 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
         </div>
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => {
+            if (mode === 'manual') {
+              resetForm();
+              setMode('choose');
+            } else {
+              onCancel();
+            }
+          }}
           className="min-h-[40px] px-3 rounded-lg text-xs font-medium text-[#765B48] hover:text-[#5A3E2B] hover:bg-[#EBD8BB]"
         >
-          Cancel
+          {mode === 'manual' ? 'Back' : 'Cancel'}
         </button>
       </div>
 
@@ -254,66 +386,166 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
         </div>
       )}
 
-      {/* Upload / Scan Option Picker */}
+      {/* Upload / Scan Option Picker + Saved Drafts (kept exclusively inside Add / Scan) */}
       {mode === 'choose' && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-stretch">
-          <div className="md:col-span-7 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 text-center space-y-4 flex flex-col justify-center">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#8F5610] flex items-center justify-center">
-              <Camera className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-sm md:text-base font-semibold text-[#5A3E2B]">
-                Scan card or upload PDF
-              </h3>
-              <p className="text-xs md:text-sm text-[#765B48] mt-1 leading-relaxed max-w-sm mx-auto">
-                Supports Indian passports, driving licences, metro cards, insurance policies, and student IDs up to 8 MB.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
-              >
-                <Camera className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
-                <span>Take Photo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#F2E5D0] text-[#5A3E2B] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
-              >
-                <Upload className="h-4 w-4 text-[#8F5610]" aria-hidden="true" />
-                <span>Upload File / PDF</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 flex flex-col justify-between gap-4">
-            <div className="space-y-2 text-center md:text-left">
-              <div className="mx-auto md:mx-0 h-11 w-11 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] hidden md:flex items-center justify-center">
-                <PenLine className="h-5 w-5" aria-hidden="true" />
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-stretch">
+            <div className="md:col-span-7 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 text-center space-y-4 flex flex-col justify-center">
+              <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#8F5610] flex items-center justify-center">
+                <Camera className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h3 className="hidden md:block text-base font-semibold text-[#5A3E2B]">
-                Enter manually
-              </h3>
-              <p className="hidden md:block text-sm text-[#765B48] leading-relaxed">
-                Prefer typing details yourself? Add the document name, category, expiry date, and reminder preferences directly.
-              </p>
+              <div>
+                <h3 className="text-sm md:text-base font-semibold text-[#5A3E2B]">
+                  Scan card or upload PDF
+                </h3>
+                <p className="text-xs md:text-sm text-[#765B48] mt-1 leading-relaxed max-w-sm mx-auto">
+                  Supports Indian passports, driving licences, metro cards, insurance policies, and student IDs up to 8 MB.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                >
+                  <Camera className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
+                  <span>Take Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full min-h-[48px] px-4 rounded-xl bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#F2E5D0] text-[#5A3E2B] text-sm font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                >
+                  <Upload className="h-4 w-4 text-[#8F5610]" aria-hidden="true" />
+                  <span>Upload File / PDF</span>
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('manual');
-                setUploadError('');
-              }}
-              className="w-full min-h-[48px] px-4 rounded-xl bg-[#F2E5D0] md:bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#FBF1E3]/70 text-sm font-medium text-[#5A3E2B] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
-            >
-              <PenLine className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
-              <span>Manual Entry</span>
-            </button>
+
+            <div className="md:col-span-5 bg-[#FAF6EE] border border-[#DFC7A4] rounded-2xl p-5 md:p-7 flex flex-col justify-between gap-4">
+              <div className="space-y-2 text-center md:text-left">
+                <div className="mx-auto md:mx-0 h-11 w-11 rounded-2xl bg-[#FBF1E3] border border-[#E9C18A] text-[#D5851F] hidden md:flex items-center justify-center">
+                  <PenLine className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="hidden md:block text-base font-semibold text-[#5A3E2B]">
+                  Enter manually
+                </h3>
+                <p className="hidden md:block text-sm text-[#765B48] leading-relaxed">
+                  Prefer typing details yourself? Add the document name, category, expiry date, and reminder preferences directly.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setMode('manual');
+                }}
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#F2E5D0] md:bg-[#FAF6EE] border border-[#DFC7A4] hover:border-[#D5851F] hover:bg-[#FBF1E3]/70 text-sm font-medium text-[#5A3E2B] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+              >
+                <PenLine className="h-4 w-4 text-[#D5851F]" aria-hidden="true" />
+                <span>Manual Entry</span>
+              </button>
+            </div>
           </div>
+
+          {drafts.length > 0 && (
+            <section
+              aria-labelledby="scan-drafts-heading"
+              data-testid="add-scan-drafts"
+              className="space-y-2.5 pt-1"
+            >
+              <div className="flex items-center justify-between px-0.5">
+                <h3
+                  id="scan-drafts-heading"
+                  className="text-sm font-semibold text-[#92400E] tracking-tight"
+                >
+                  Saved Drafts
+                </h3>
+                <span className="text-xs font-medium text-[#765B48] tabular-nums">
+                  {drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'}
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {drafts.map((draft) => {
+                  const draftIsPdf = draft.fileMimeType === 'application/pdf';
+                  const hasThumb = Boolean(draft.thumbnailDataUrl && !draftIsPdf);
+                  return (
+                    <div
+                      key={draft.id}
+                      className="bg-[#FAF6EE] border border-dashed border-[#D97706] rounded-2xl p-3.5 flex items-start gap-3"
+                    >
+                      {hasThumb ? (
+                        <img
+                          src={draft.thumbnailDataUrl}
+                          alt={`${draft.name} draft preview`}
+                          className="h-11 w-11 rounded-xl object-cover border border-[#DFC7A4] shrink-0"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="h-11 w-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                          {draftIsPdf ? (
+                            <FileText className="h-5 w-5" aria-hidden="true" />
+                          ) : (
+                            <CategoryIcon category={draft.category} className="h-5 w-5" />
+                          )}
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#5A3E2B] truncate">
+                          {draft.name}
+                        </p>
+                        <p className="text-xs text-[#765B48] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <span>{draft.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Date pending</span>
+                          {draft.reminders.backup7Day && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>7-day backup alert</span>
+                            </>
+                          )}
+                        </p>
+                        <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+                          <StatusBadge
+                            status="draft"
+                            label={draft.ocrConfidence === 'low' ? 'Unverified Draft' : 'Draft'}
+                            compact
+                          />
+                          {draft.owner?.trim() && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#DFC7A4] bg-[#F2E5D0]/85 px-1.5 py-0.5 text-[11px] font-medium text-[#5A3E2B] leading-4 max-w-[110px] truncate">
+                              <User className="h-3 w-3 text-[#8F5610] shrink-0" aria-hidden="true" />
+                              <span className="truncate">{draft.owner.trim()}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openDraftForCompletion(draft)}
+                          className="min-h-[36px] px-3 rounded-lg bg-[#5A3E2B] hover:bg-[#473021] text-[#FAF6EE] text-xs font-semibold transition-colors whitespace-nowrap"
+                        >
+                          Add Date
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteDraft(draft.id)}
+                          aria-label={`Delete draft ${draft.name}`}
+                          className="h-9 w-9 rounded-lg flex items-center justify-center text-[#765B48] hover:text-[#991B1B] hover:bg-[#FEF2F2] transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -454,6 +686,7 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                 Document Name
               </label>
               <input
+                ref={nameInputRef}
                 id="doc-name"
                 type="text"
                 value={name}
@@ -484,6 +717,45 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="doc-owner"
+                className="block text-xs font-medium text-[#5A3E2B] mb-1.5"
+              >
+                Owner (optional)
+              </label>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {OWNER_PRESETS.map((preset) => {
+                  const selected = owner.trim().toLowerCase() === preset.toLowerCase();
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={isScanning}
+                      onClick={() => setOwner(selected ? '' : preset)}
+                      className={`min-h-[30px] px-2.5 rounded-md text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F] ${
+                        selected
+                          ? 'bg-[#5A3E2B] text-[#FAF6EE] border-[#5A3E2B]'
+                          : 'bg-[#F2E5D0]/70 text-[#5A3E2B] border-[#DFC7A4] hover:border-[#D5851F]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                id="doc-owner"
+                type="text"
+                maxLength={40}
+                value={owner}
+                onChange={(e) => setOwner(e.target.value)}
+                placeholder="e.g., Self, Dad, Mom"
+                disabled={isScanning}
+                className="w-full h-10 px-3.5 rounded-xl bg-[#F2E5D0]/60 border border-[#DFC7A4] text-sm text-[#5A3E2B] placeholder:text-[#765B48]/70 focus:outline-none focus:bg-[#FAF6EE] focus:border-[#D5851F] focus:ring-2 focus:ring-[#D5851F]/25"
+              />
             </div>
 
             <div>
@@ -582,13 +854,30 @@ export function ScanAddView({ onSaveDocument, onCancel }: ScanAddViewProps) {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={isSaveDisabled}
-            className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] disabled:bg-[#DFC7A4] disabled:text-[#3D2818] disabled:cursor-not-allowed text-[#FAF6EE] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
-          >
-            {needsVerification ? 'Verify & Save' : 'Save to Vault'}
-          </button>
+          <div className="space-y-2.5">
+            <button
+              type="submit"
+              disabled={isSaveDisabled}
+              className="w-full min-h-[48px] px-4 rounded-xl bg-[#5A3E2B] hover:bg-[#473021] disabled:bg-[#DFC7A4] disabled:text-[#3D2818] disabled:cursor-not-allowed text-[#FAF6EE] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+            >
+              {needsVerification ? 'Verify & Save' : 'Save to Vault'}
+            </button>
+
+            {canDraftSave && (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={handleSaveAsDraft}
+                  className="w-full min-h-[46px] px-4 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-dashed border-[#D97706] text-[#92400E] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5851F]"
+                >
+                  {needsVerification ? 'Save as Unverified Draft' : 'Save as Draft'}
+                </button>
+                <p className="text-[11px] text-center text-[#765B48]">
+                  Saves this draft right here in Add / Scan so you can add the expiry date later.
+                </p>
+              </div>
+            )}
+          </div>
         </form>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FileWarning } from 'lucide-react';
 import type { ExpiryStatus } from '../types';
 
 interface StatusBadgeProps {
@@ -9,10 +9,11 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, label, compact = false }: StatusBadgeProps) {
   const styles: Record<ExpiryStatus, string> = {
-    expired: 'bg-[#5A3E2B] text-[#FAF6EE] border-[#5A3E2B]',
-    urgent: 'bg-[#5A3E2B] text-[#FBF1E3] border-[#D5851F]',
-    soon: 'bg-[#D5851F]/22 text-[#78460C] border-[#D5851F]/55',
-    valid: 'bg-[#FBF1E3] text-[#8F5610] border-[#DFC7A4]',
+    expired: 'bg-[#991B1B] text-[#FAF6EE] border-[#7F1D1D]',
+    urgent: 'bg-[#B91C1C] text-[#FAF6EE] border-[#991B1B]',
+    soon: 'bg-[#F59E0B] text-[#3D2818] border-[#D97706]',
+    valid: 'bg-[#047857] text-[#FAF6EE] border-[#065F46]',
+    draft: 'bg-[#FFFBEB] text-[#92400E] border-[#D97706] border-dashed',
   };
 
   const Icon =
@@ -20,11 +21,14 @@ export function StatusBadge({ status, label, compact = false }: StatusBadgeProps
       ? AlertCircle
       : status === 'soon'
         ? Clock
-        : CheckCircle2;
+        : status === 'draft'
+          ? FileWarning
+          : CheckCircle2;
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border font-medium tabular-nums whitespace-nowrap shrink-0 ${
+      data-status={status}
+      className={`inline-flex items-center gap-1 rounded-md border font-semibold tabular-nums whitespace-nowrap shrink-0 ${
         compact ? 'px-2 py-0.5 text-[11px] leading-4' : 'px-2.5 py-1 text-xs leading-4'
       } ${styles[status]}`}
     >

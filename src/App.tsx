@@ -20,10 +20,13 @@ import {
   STARTER_CLEARED_KEY,
   buildStarterDocuments,
   loadDocumentsFromStorage,
+  loadDraftsFromStorage,
   loadNotificationPref,
   markStarterCleared,
   saveDocumentsToStorage,
+  saveDraftsToStorage,
   saveNotificationPref,
+  splitDraftDocuments,
 } from './utils/storage';
 import { fetchUserAccountProfile, type UserAccountDoc } from './utils/userProfile';
 import { AlertsView } from './components/AlertsView';
@@ -51,14 +54,24 @@ function VaultApp() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accountProfile, setAccountProfile] = useState<UserAccountDoc | null>(null);
 
-  const [documents, setDocuments] = useState<VaultDocument[]>(() =>
-    loadDocumentsFromStorage()
-  );
+  const [initialPartition] = useState(() => {
+    const rawDocs = loadDocumentsFromStorage();
+    const { vaultDocs, draftDocs } = splitDraftDocuments(rawDocs);
+    const savedDrafts = loadDraftsFromStorage();
+    const byId = new Map<string, VaultDocument>();
+    for (const d of draftDocs) byId.set(d.id, d);
+    for (const d of savedDrafts) byId.set(d.id, d);
+    return { vaultDocs, drafts: Array.from(byId.values()) };
+  });
+
+  const [documents, setDocuments] = useState<VaultDocument[]>(() => initialPartition.vaultDocs);
+  const [drafts, setDrafts] = useState<VaultDocument[]>(() => initialPartition.drafts);
   const [activeTab, setActiveTab] = useState<ActiveTab>('vault');
   const [navDirection, setNavDirection] = useState<'right' | 'left' | 'lift'>('lift');
   const [isTabLoading, setIsTabLoading] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [openPinSetupOnSettings, setOpenPinSetupOnSettings] = useState(false);
   const tabTimerRef = useRef<number | null>(null);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -142,6 +155,14 @@ function VaultApp() {
       showToast('Storage almost full. Try removing old scan images or exporting a backup.');
     }
   }, [documents]);
+
+  // Persist Add / Scan drafts separately so they never appear in Vault or Alerts
+  useEffect(() => {
+    const result = saveDraftsToStorage(drafts);
+    if (!result.ok && result.quotaError) {
+      showToast('Storage almost full. Try removing old draft scans.');
+    }
+  }, [drafts]);
 
   // Lock automatically when tab/app is minimized or backgrounded
   useEffect(() => {
@@ -236,6 +257,27 @@ function VaultApp() {
     showToast(`Saved "${doc.name}" to your vault.`);
   };
 
+  const handleSaveDraft = (draft: VaultDocument) => {
+    setDrafts((prev) => {
+      const exists = prev.some((d) => d.id === draft.id);
+      return exists ? prev.map((d) => (d.id === draft.id ? draft : d)) : [draft, ...prev];
+    });
+    showToast(`Saved "${draft.name}" as a draft in Add / Scan.`);
+  };
+
+  const handleDeleteDraft = (id: string) => {
+    const removed = drafts.find((d) => d.id === id);
+    setDrafts((prev) => prev.filter((d) => d.id !== id));
+    if (removed) {
+      showToast(`Deleted draft "${removed.name}".`);
+    }
+  };
+
+  const handleCompleteDraft = (doc: VaultDocument, draftId: string) => {
+    setDrafts((prev) => prev.filter((d) => d.id !== draftId));
+    handleSaveNewDocument(doc);
+  };
+
   const handleUpdateDocument = (updated: VaultDocument) => {
     setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
   };
@@ -311,12 +353,25 @@ function VaultApp() {
     }
   };
 
+  const handleLockOrSetupPin = () => {
+    if (securityConfig.enabled) {
+      setIsLocked(true);
+    } else {
+      setOpenPinSetupOnSettings(true);
+      setShowSettings(true);
+    }
+  };
+
   const handleImportBackup = (
     payload: VaultBackupPayload,
     mode: 'replace' | 'merge'
   ) => {
+    const { vaultDocs, draftDocs } = splitDraftDocuments(payload.data.documents);
+    if (draftDocs.length > 0) {
+      setDrafts((prev) => mergeDocuments(prev, draftDocs));
+    }
     if (mode === 'replace') {
-      setDocuments(payload.data.documents);
+      setDocuments(vaultDocs);
       setSelectedDocId(null);
       if (payload.data.starterCleared) {
         markStarterCleared();
@@ -325,12 +380,12 @@ function VaultApp() {
       setNotificationsEnabled(payload.data.notificationsEnabled);
       saveNotificationPref(payload.data.notificationsEnabled);
       showToast(
-        `Restored ${payload.data.documents.length} document${payload.data.documents.length === 1 ? '' : 's'}.`
+        `Restored ${vaultDocs.length} document${vaultDocs.length === 1 ? '' : 's'}${draftDocs.length > 0 ? ` and ${draftDocs.length} draft${draftDocs.length === 1 ? '' : 's'} to Add / Scan` : ''}.`
       );
     } else {
-      setDocuments((prev) => mergeDocuments(prev, payload.data.documents));
+      setDocuments((prev) => mergeDocuments(prev, vaultDocs));
       showToast(
-        `Merged ${payload.data.documents.length} backup document${payload.data.documents.length === 1 ? '' : 's'}.`
+        `Merged ${vaultDocs.length} backup document${vaultDocs.length === 1 ? '' : 's'}${draftDocs.length > 0 ? ` and ${draftDocs.length} draft${draftDocs.length === 1 ? '' : 's'} to Add / Scan` : ''}.`
       );
     }
   };
@@ -398,8 +453,11 @@ function VaultApp() {
         accountName={accountProfile?.displayName ?? currentUser.displayName}
         accountEmail={currentUser.email}
         onTabChange={navigateTab}
-        onLockNow={() => setIsLocked(true)}
-        onOpenSettings={() => setShowSettings(true)}
+        onLockNow={handleLockOrSetupPin}
+        onOpenSettings={() => {
+          setOpenPinSetupOnSettings(false);
+          setShowSettings(true);
+        }}
       />
 
       <div className="relative flex-1 min-w-0 h-full bg-[#F2E5D0] flex flex-col overflow-hidden">
@@ -532,7 +590,11 @@ function VaultApp() {
                 />
               ) : activeTab === 'scan' ? (
                 <ScanAddView
+                  drafts={drafts}
                   onSaveDocument={handleSaveNewDocument}
+                  onSaveDraft={handleSaveDraft}
+                  onDeleteDraft={handleDeleteDraft}
+                  onCompleteDraft={handleCompleteDraft}
                   onCancel={() => navigateTab('vault')}
                 />
               ) : activeTab === 'alerts' ? (
@@ -571,7 +633,11 @@ function VaultApp() {
             notificationsEnabled={notificationsEnabled}
             notifPermission={notifPermission}
             securityConfig={securityConfig}
-            onClose={() => setShowSettings(false)}
+            initialPinAction={openPinSetupOnSettings ? 'setup' : 'none'}
+            onClose={() => {
+              setShowSettings(false);
+              setOpenPinSetupOnSettings(false);
+            }}
             onClearStarters={handleClearStarters}
             onRestoreStarters={handleRestoreStarters}
             onClearAll={handleClearAll}
